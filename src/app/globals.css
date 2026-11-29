@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Prophecy Studio — same token set as the Cosmetic Marketplace "Admin V2" theme
+/* Prophecy Studios — same token set as the Cosmetic Marketplace "Admin V2" theme
    (warm paper on light, black + gold on dark). The theme is set on <html data-theme>. */
 :root,
 html[data-theme="light"] {
@@ -13,8 +13,8 @@ html[data-theme="light"] {
   --v2-text: #141414;
   --v2-muted: #5F5A52;
   --v2-accent: #8A6512;
-  --v2-flag: #EAB308;
-  --v2-pill: #F3E3A8;
+  --v2-flag: #FFC400;
+  --v2-pill: #FFEBA3;
   --v2-active: #FFFFFF;
   --v2-primary: #141414;
   --v2-primary-fg: #FFFFFF;
@@ -37,11 +37,11 @@ html[data-theme="dark"] {
   --v2-border: #242424;
   --v2-text: #F5F2EA;
   --v2-muted: #9A958B;
-  --v2-accent: #D4A64A;
-  --v2-flag: #D4A64A;
-  --v2-pill: #2A2210;
+  --v2-accent: #FFC400;
+  --v2-flag: #FFC400;
+  --v2-pill: #2E2400;
   --v2-active: #17140D;
-  --v2-primary: #D4A64A;
+  --v2-primary: #FFC400;
   --v2-primary-fg: #0A0A0A;
   --v2-good: #75E0A7;
   --v2-good-bg: #0B2A1A;
@@ -93,6 +93,12 @@ html[data-theme="dark"] {
   input[type="number"]::-webkit-outer-spin-button {
     opacity: 0.4;
   }
+}
+
+/* Images that only show in one theme (logo wordmark). */
+html[data-theme="dark"] .so-claro,
+html:not([data-theme="dark"]) .so-escuro {
+  display: none;
 }
 
 .v2-mono {

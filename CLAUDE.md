@@ -1,4 +1,4 @@
-# Prophecy Studio — notas para agentes
+# Prophecy Studios — notas para agentes
 
 - Idioma do projeto, da UI e dos commits: **português do Brasil**.
 - O estúdio vende **nos EUA**: valores em **US$** (`formatUSD`, números em formato en-US, datas MM/DD/AAAA, preços terminando em .99), canais americanos (Etsy, eBay, TikTok Shop, Amazon Handmade, Stripe/Square, direto/Zelle), energia com tarifa da Flórida. Sales tax é do cliente.

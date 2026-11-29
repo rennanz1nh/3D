@@ -13,6 +13,8 @@ export default function CalculadoraPage() {
   const produtos: ProdutoResumo[] = getProdutos().map((p) => ({
     slug: p.slug,
     nome: p.nome,
+    foto: p.fotos[0] ?? null,
+    categoria: p.categoria,
     ams: p.impressao.ams.map((a) => ({ filamento: a.filamento, gramas: a.gramas })),
     input: custoInputDoProduto(p, filamentos, config),
   }));

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Package, Spool, SlidersHorizontal, Calculator, Store, ClipboardList, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, Package, Spool, SlidersHorizontal, Calculator, ClipboardList, type LucideIcon } from "lucide-react";
 
 export type NavItem = { title: string; url: string; icon: LucideIcon; exact?: boolean };
 export type NavSection = { title: string; items: NavItem[] };
@@ -23,7 +23,6 @@ export const SECTIONS: NavSection[] = [
     title: "Vendas",
     items: [
       { title: "Calculadora", url: "/calculadora", icon: Calculator },
-      { title: "Canais e taxas", url: "/canais", icon: Store },
     ],
   },
 ];

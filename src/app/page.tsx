@@ -30,7 +30,7 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader
-        eyebrow="Prophecy Studio"
+        eyebrow="Prophecy Studios"
         title="Painel do estúdio"
         description="Tudo o que a gente imprime fica registrado aqui: arquivo, perfil, cores do AMS, custo e preço por canal. Imprimiu, deu certo? Registra e repete igual."
         actions={

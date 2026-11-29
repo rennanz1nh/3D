@@ -1,111 +1,117 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/shell/PageHeader";
-import { Swatch } from "@/components/catalogo/bits";
+import Link from "next/link";
+import { Thermometer } from "lucide-react";
+import { Stat } from "@/components/shell/PageHeader";
+import { CadastroFilamento } from "@/components/filamentos/CadastroFilamento";
+import { Carretel } from "@/components/filamentos/Carretel";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getFilamentos, getProdutos } from "@/lib/catalogo";
-import { formatUSD } from "@/lib/utils";
+import { formatNum, formatUSD } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Filamentos" };
 
 export default function Filamentos() {
-  const filamentos = getFilamentos();
+  const filamentos = [...getFilamentos()].sort((a, b) => a.material.localeCompare(b.material) || a.cor.localeCompare(b.cor, "pt-BR"));
   const produtos = getProdutos();
-  const usos = (id: string) => produtos.filter((p) => p.impressao.ams.some((a) => a.filamento === id)).length;
+  const usadoEm = (id: string) => produtos.filter((p) => p.impressao.ams.some((a) => a.filamento === id));
+  const estoqueG = filamentos.reduce((s, f) => s + (f.estoqueG ?? 0), 0);
+  const valor = filamentos.reduce((s, f) => s + ((f.estoqueG ?? 0) / 1000) * f.precoKg, 0);
+  const acabando = filamentos.filter((f) => f.estoqueG != null && f.estoqueG / f.pesoRoloG < 0.2);
 
   return (
     <div>
-      <PageHeader
+      <CadastroFilamento
+        idsExistentes={filamentos.map((f) => f.id)}
         eyebrow="Impressão"
-        title="Filamentos"
-        description={
-          <>
-            Um arquivo por rolo em <code className="v2-mono text-[12px]">catalogo/filamentos/</code>. O preço por kg alimenta todos os custos: mantenha atualizado com o que você paga.
-          </>
-        }
+        titulo="Filamentos"
+        descricao="Os rolos que temos, com cor, preço e quanto sobrou. O preço por kg entra no custo de todos os produtos."
       />
-      <Card>
-        <CardContent className="px-2 pb-2 pt-2">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Filamento</TableHead>
-                <TableHead>Material</TableHead>
-                <TableHead className="text-right">$/kg</TableHead>
-                <TableHead className="text-right">$/g</TableHead>
-                <TableHead>Estoque</TableHead>
-                <TableHead>Temperaturas</TableHead>
-                <TableHead>Preset Bambu</TableHead>
-                <TableHead className="text-right">Produtos</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filamentos.map((f) => {
-                const pct = f.estoqueG != null ? Math.min(1, f.estoqueG / f.pesoRoloG) : null;
-                return (
-                  <TableRow key={f.id}>
-                    <TableCell>
-                      <span className="flex items-center gap-2.5">
-                        <Swatch hex={f.hex} className="h-5 w-5" />
-                        <span>
-                          <span className="block font-semibold">{f.cor}</span>
-                          <span className="block text-[11.5px] text-muted">
-                            {f.marca}
-                            {f.linha ? ` · ${f.linha}` : ""}
-                          </span>
-                        </span>
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="muted">{f.material}</Badge>
-                      {!f.amsCompativel && (
-                        <Badge variant="warn" className="ml-1">
-                          fora do AMS
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="v2-mono text-right font-semibold">{formatUSD(f.precoKg)}</TableCell>
-                    <TableCell className="v2-mono text-right text-muted">${(f.precoKg / 1000).toFixed(3)}</TableCell>
-                    <TableCell className="min-w-[140px]">
-                      {pct == null ? (
-                        <span className="text-muted">—</span>
-                      ) : (
-                        <span className="flex items-center gap-2">
-                          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-2">
-                            <span className="block h-full rounded-full" style={{ width: `${pct * 100}%`, background: pct < 0.2 ? "var(--v2-bad)" : "var(--v2-flag)" }} />
-                          </span>
-                          <span className="v2-mono text-[12px] text-muted">{f.estoqueG} g</span>
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="v2-mono text-[12px] text-muted">{f.temperaturaBico ? `${f.temperaturaBico}° / ${f.temperaturaMesa ?? "—"}°C` : "—"}</TableCell>
-                    <TableCell className="text-[12.5px]">{f.presetBambu ?? "—"}</TableCell>
-                    <TableCell className="v2-mono text-right">{usos(f.id)}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-      {filamentos.some((f) => f.notas) && (
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {filamentos
-            .filter((f) => f.notas)
-            .map((f) => (
-              <div key={f.id} className="flex gap-2.5 rounded-xl border border-line bg-surface p-3.5 text-[12.5px]">
-                <Swatch hex={f.hex} className="mt-0.5" />
-                <p>
-                  <b>
-                    {f.material} {f.cor}:
-                  </b>{" "}
-                  <span className="text-muted">{f.notas}</span>
-                </p>
+
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Rolos" value={filamentos.length} hint={`${new Set(filamentos.map((f) => f.material)).size} materiais`} />
+        <Stat label="Em estoque" value={`${formatNum(estoqueG / 1000)} kg`} hint="somando todos os rolos" />
+        <Stat label="Valor em estoque" value={formatUSD(valor)} hint="pelo preço por kg" />
+        <Stat label="Acabando" value={acabando.length} hint={acabando.length ? acabando.map((f) => `${f.material} ${f.cor}`).join(", ") : "nenhum rolo abaixo de 20%"} />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {filamentos.map((f) => {
+          const restante = f.estoqueG != null ? f.estoqueG / f.pesoRoloG : null;
+          const usos = usadoEm(f.id);
+          return (
+            <div key={f.id} className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
+              <div className="h-1.5 w-full" style={{ background: f.hex }} />
+              <div className="flex gap-4 p-4">
+                <Carretel hex={f.hex} restante={restante ?? 1} className="h-20 w-20" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    <Badge variant="muted">{f.material}</Badge>
+                    {!f.amsCompativel && <Badge variant="warn">fora do AMS</Badge>}
+                    {restante != null && restante < 0.2 && <Badge variant="bad">acabando</Badge>}
+                  </div>
+                  <h3 className="mt-1.5 truncate text-[16px] font-bold leading-tight">{f.cor}</h3>
+                  <p className="truncate text-[12.5px] text-muted">
+                    {f.marca}
+                    {f.linha ? ` · ${f.linha}` : ""}
+                  </p>
+                  <p className="v2-mono mt-1 text-[11px] text-muted">{f.hex}</p>
+                </div>
               </div>
-            ))}
-        </div>
-      )}
+
+              <div className="grid grid-cols-2 gap-px border-t border-line bg-line">
+                <div className="bg-surface px-4 py-2.5">
+                  <p className="v2-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">Preço</p>
+                  <p className="text-[14px] font-bold">
+                    {formatUSD(f.precoKg)}
+                    <span className="text-[11px] font-medium text-muted">/kg</span>
+                  </p>
+                </div>
+                <div className="bg-surface px-4 py-2.5">
+                  <p className="v2-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">Estoque</p>
+                  {restante == null ? (
+                    <p className="text-[14px] font-bold text-muted">—</p>
+                  ) : (
+                    <>
+                      <p className="text-[14px] font-bold">
+                        {formatNum(f.estoqueG!, 0)} g <span className="text-[11px] font-medium text-muted">de {formatNum(f.pesoRoloG, 0)}</span>
+                      </p>
+                      <span className="mt-1 block h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+                        <span className="block h-full rounded-full" style={{ width: `${Math.min(1, restante) * 100}%`, background: restante < 0.2 ? "var(--v2-bad)" : "var(--v2-flag)" }} />
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-1 flex-col gap-2 border-t border-line px-4 py-3 text-[12.5px]">
+                <p className="flex items-center gap-1.5 text-muted">
+                  <Thermometer className="h-3.5 w-3.5" />
+                  {f.temperaturaBico ? `Bico ${f.temperaturaBico}°C · mesa ${f.temperaturaMesa ?? "—"}°C` : "Temperaturas não informadas"}
+                </p>
+                {f.presetBambu && (
+                  <p className="text-muted">
+                    Preset: <span className="font-semibold text-ink">{f.presetBambu}</span>
+                  </p>
+                )}
+                {f.notas && <p className="leading-snug text-muted">{f.notas}</p>}
+                <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+                  {usos.length ? (
+                    usos.map((p) => (
+                      <Link key={p.slug} href={`/produtos/${p.slug}`}>
+                        <Badge variant="outline" className="hover:border-flag hover:text-ink">
+                          {p.nome}
+                        </Badge>
+                      </Link>
+                    ))
+                  ) : (
+                    <span className="text-[11.5px] text-muted">Ainda não usado em produtos</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

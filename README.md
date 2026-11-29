@@ -1,4 +1,4 @@
-# Prophecy Studio — estúdio de impressão 3D
+# Prophecy Studios — estúdio de impressão 3D
 
 Catálogo dos nossos produtos impressos na **Bambu Lab P1S Combo (AMS)**. Para cada produto ficam guardados os arquivos, o perfil de impressão exato, as cores de cada slot do AMS, o custo real e o preço em cada canal de venda. O objetivo é que tudo que deu certo uma vez possa ser repetido igual.
 
@@ -12,10 +12,9 @@ O site tem o mesmo visual do painel Cosmetic Marketplace: tema claro/escuro, men
 | `/produtos` | Catálogo agrupado por status (ideia → protótipo → testado → à venda) |
 | `/produtos/<slug>` | Fotos, cores no AMS, perfil, custos, preço por canal, arquivos para baixar, histórico |
 | `/impressoes` | Histórico de todas as impressões |
-| `/filamentos` | Rolos, preço/kg, estoque, temperaturas, preset do Bambu Studio |
+| `/filamentos` | Rolos com a cor, preço/kg, estoque, temperaturas e preset do Bambu Studio; botão **Cadastrar filamento** gera o arquivo do rolo novo |
 | `/perfis` | Nossos perfis de processo e quais produtos usam cada um |
 | `/calculadora` | Calculadora de custo e preço (direto/Zelle, cartão, Etsy, eBay, TikTok Shop, Amazon Handmade) |
-| `/canais` | Taxas de cada canal e custos fixos do estúdio |
 
 ## Como rodar
 
@@ -52,6 +51,7 @@ catalogo/
     produto.json         ficha do produto (veja o modelo abaixo)
     arquivos/            .3mf, .stl, .scad …
     fotos/               imagens (aparecem no site em ordem alfabética)
+marca/                   logo oficial recortada em várias versões (veja marca/README.md)
 scripts/                 geradores e ferramentas (placa QR, chaveiro, importar 3MF)
 pedidos/                 saída dos geradores com dados de cliente (fora do git)
 src/                     o site (Next.js 16 + Tailwind 4)

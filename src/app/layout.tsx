@@ -17,8 +17,8 @@ const montserrat = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Prophecy Studio", template: "%s · Prophecy Studio" },
-  description: "Catálogo de impressões 3D, perfis de impressão e calculadora de preços da Prophecy Studio.",
+  title: { default: "Prophecy Studios", template: "%s · Prophecy Studios" },
+  description: "Catálogo de impressões 3D, perfis de impressão e calculadora de preços da Prophecy Studios.",
   robots: { index: false, follow: false },
 };
 

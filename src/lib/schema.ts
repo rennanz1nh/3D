@@ -45,11 +45,12 @@ export type Faixa = z.infer<typeof faixaSchema>;
 export type Canal = z.infer<typeof canalSchema>;
 
 // ── Filamentos ─────────────────────────────────────────────────────────────────
+export const MATERIAIS = ["PLA", "PLA+", "PETG", "ABS", "ASA", "TPU", "PLA-CF", "PETG-CF", "PA", "PC", "Suporte"] as const;
 export const filamentoSchema = z.object({
   id: slug,
   marca: z.string(),
   linha: z.string().optional(),
-  material: z.enum(["PLA", "PLA+", "PETG", "ABS", "ASA", "TPU", "PLA-CF", "PETG-CF", "PA", "PC", "Suporte"]),
+  material: z.enum(MATERIAIS),
   cor: z.string(),
   hex,
   precoKg: z.number().positive(),

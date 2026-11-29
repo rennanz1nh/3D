@@ -254,11 +254,7 @@ export function PrecosTabela({ d }: { d: DadosProduto }) {
 export function NotaPrecos({ d }: { d: DadosProduto }) {
   return (
     <>
-      Sugerido para {formatPct(d.config.margemAlvoPct, 0)} de lucro sobre o preço{d.config.impostoPct ? `, com ${formatPct(d.config.impostoPct)} de custo extra por venda` : ""}. Taxas em{" "}
-      <Link href="/canais" className="text-accent hover:underline">
-        Canais e taxas
-      </Link>
-      .
+      Sugerido para {formatPct(d.config.margemAlvoPct, 0)} de lucro sobre o preço{d.config.impostoPct ? `, com ${formatPct(d.config.impostoPct)} de custo extra por venda` : ""}, já descontadas as taxas de cada canal.
     </>
   );
 }

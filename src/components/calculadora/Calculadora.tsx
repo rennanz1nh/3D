@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Check, ClipboardCopy, Plus, RotateCcw, Settings2, Trash2 } from "lucide-react";
+import { Calculator, Check, ClipboardCopy, Package, Plus, RotateCcw, Settings2, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,7 +14,7 @@ import { calcularCusto, precoSugerido, simularVenda, type CustoInput } from "@/l
 import type { Canal, Config, Filamento } from "@/lib/schema";
 import { cn, formatUSD, formatDuracao, formatGramas, formatPct } from "@/lib/utils";
 
-export type ProdutoResumo = { slug: string; nome: string; ams: { filamento: string; gramas: number }[]; input: CustoInput };
+export type ProdutoResumo = { slug: string; nome: string; foto: string | null; categoria: string; ams: { filamento: string; gramas: number }[]; input: CustoInput };
 
 type Linha = { id: number; filamento: string; gramas: string; precoKg: string };
 type Estado = {
@@ -209,14 +209,34 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
             <div className="min-w-0 flex-1">
               <Label>Partir de um produto do catálogo</Label>
               <Select value={produtoSel} onValueChange={(v) => (v === MANUAL ? setProdutoSel(MANUAL) : carregarProduto(v))}>
-                <SelectTrigger className="mt-1.5">
+                <SelectTrigger className="mt-1.5 h-12 pl-2">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={MANUAL}>Cálculo livre</SelectItem>
+                  <SelectItem value={MANUAL}>
+                    <span className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-2 text-muted">
+                        <Calculator className="h-4 w-4" />
+                      </span>
+                      Cálculo livre
+                    </span>
+                  </SelectItem>
                   {produtos.map((p) => (
                     <SelectItem key={p.slug} value={p.slug}>
-                      {p.nome}
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        {p.foto ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={p.foto} alt="" className="h-9 w-9 shrink-0 rounded-md border border-line bg-surface-2 object-contain p-0.5" />
+                        ) : (
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-surface-2 text-muted">
+                            <Package className="h-4 w-4" />
+                          </span>
+                        )}
+                        <span className="min-w-0 text-left leading-tight">
+                          <span className="block truncate font-semibold">{p.nome}</span>
+                          <span className="block truncate text-[11.5px] text-muted">{p.categoria}</span>
+                        </span>
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -429,11 +449,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
               </TableBody>
             </Table>
             <p className="px-3 pb-2 pt-3 text-[11.5px] text-muted">
-              Preços arredondados para cima em .99. As taxas dos marketplaces são de referência:{" "}
-              <a href="/canais" className="text-accent hover:underline">
-                confira em Canais e taxas
-              </a>
-              .
+              Preços arredondados para cima em .99. As taxas (catalogo/canais.json) são de referência: confira no painel de vendedor de cada plataforma.
             </p>
           </CardContent>
         </Card>
