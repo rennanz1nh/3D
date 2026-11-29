@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronRight, Menu, Moon, PanelLeft, Printer, Sun, X } from "lucide-react";
+import { ChevronRight, Menu, Moon, PanelLeft, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ImpressoraP1S } from "./ImpressoraP1S";
 import { Logo, LogoMark } from "./logo";
 import { SECTIONS, TABS, itemActive, type NavItem } from "./nav";
 import { RAIL_KEY, THEME_KEY, usePref, writePref } from "./prefs";
@@ -18,7 +19,7 @@ function Glyph({ item, slot = 28 }: { item: NavItem; slot?: number }) {
   );
 }
 
-export function AppShell({ children, printer }: { children: React.ReactNode; printer: string }) {
+export function AppShell({ children, printer, amsCores }: { children: React.ReactNode; printer: string; amsCores?: string[] }) {
   const pathname = usePathname();
   const theme = usePref(THEME_KEY);
   const dark = theme === "dark";
@@ -77,8 +78,8 @@ export function AppShell({ children, printer }: { children: React.ReactNode; pri
         </nav>
 
         <div className={cn("flex shrink-0 items-center gap-2.5 border-t border-line p-3", rail && "justify-center")}>
-          <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-flag text-[#141414]">
-            <Printer className="h-[17px] w-[17px]" strokeWidth={2} />
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface">
+            <ImpressoraP1S cores={amsCores} className="h-9 w-9" />
           </span>
           {!rail && (
             <span className="min-w-0 flex-1">

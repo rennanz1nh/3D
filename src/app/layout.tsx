@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AppShell } from "@/components/shell/AppShell";
-import { getConfig } from "@/lib/catalogo";
+import { getConfig, getFilamentos } from "@/lib/catalogo";
 
 const montserrat = localFont({
   variable: "--font-display",
@@ -29,13 +29,18 @@ const temaInicial = `try{var t=localStorage.getItem("prophecy-theme");document.d
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const config = getConfig();
+  // Spool colours drawn on the printer thumbnail: the first four PLA rolls we have in stock.
+  const amsCores = getFilamentos()
+    .filter((f) => f.amsCompativel && (f.estoqueG ?? 1) > 0)
+    .slice(0, 4)
+    .map((f) => f.hex);
   return (
     <html lang="pt-BR" data-theme="light" suppressHydrationWarning className={montserrat.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaInicial }} />
       </head>
       <body className="antialiased">
-        <AppShell printer={config.impressora.nome}>{children}</AppShell>
+        <AppShell printer={config.impressora.nome} amsCores={amsCores}>{children}</AppShell>
       </body>
     </html>
   );
