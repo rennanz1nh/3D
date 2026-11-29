@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getFilamentos, getProdutos } from "@/lib/catalogo";
-import { formatBRL } from "@/lib/utils";
+import { formatUSD } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Filamentos" };
 
@@ -32,8 +32,8 @@ export default function Filamentos() {
               <TableRow>
                 <TableHead>Filamento</TableHead>
                 <TableHead>Material</TableHead>
-                <TableHead className="text-right">R$/kg</TableHead>
-                <TableHead className="text-right">R$/g</TableHead>
+                <TableHead className="text-right">$/kg</TableHead>
+                <TableHead className="text-right">$/g</TableHead>
                 <TableHead>Estoque</TableHead>
                 <TableHead>Temperaturas</TableHead>
                 <TableHead>Preset Bambu</TableHead>
@@ -65,8 +65,8 @@ export default function Filamentos() {
                         </Badge>
                       )}
                     </TableCell>
-                    <TableCell className="v2-mono text-right font-semibold">{formatBRL(f.precoKg)}</TableCell>
-                    <TableCell className="v2-mono text-right text-muted">R$ {(f.precoKg / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</TableCell>
+                    <TableCell className="v2-mono text-right font-semibold">{formatUSD(f.precoKg)}</TableCell>
+                    <TableCell className="v2-mono text-right text-muted">${(f.precoKg / 1000).toFixed(3)}</TableCell>
                     <TableCell className="min-w-[140px]">
                       {pct == null ? (
                         <span className="text-muted">—</span>
@@ -79,7 +79,7 @@ export default function Filamentos() {
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="v2-mono text-[12px] text-muted">{f.temperaturaBico ? `${f.temperaturaBico}° / ${f.temperaturaMesa ?? "—"}°` : "—"}</TableCell>
+                    <TableCell className="v2-mono text-[12px] text-muted">{f.temperaturaBico ? `${f.temperaturaBico}° / ${f.temperaturaMesa ?? "—"}°C` : "—"}</TableCell>
                     <TableCell className="text-[12.5px]">{f.presetBambu ?? "—"}</TableCell>
                     <TableCell className="v2-mono text-right">{usos(f.id)}</TableCell>
                   </TableRow>

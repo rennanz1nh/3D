@@ -10,10 +10,10 @@
     "test": "vitest run",
     "validar": "vitest run src/lib/catalogo.test.ts",
     "importar-3mf": "node scripts/importar-3mf.mjs",
-    "placa-pix": "node scripts/placa-pix.mjs",
     "chaveiro": "node scripts/chaveiro.mjs",
     "predev": "node scripts/publicar-arquivos.mjs",
-    "prebuild": "node scripts/publicar-arquivos.mjs"
+    "prebuild": "node scripts/publicar-arquivos.mjs",
+    "placa-qr": "node scripts/placa-qr.mjs"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.17",

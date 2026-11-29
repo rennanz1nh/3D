@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Clock, Layers, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { cn, formatBRL, formatDuracao, formatGramas } from "@/lib/utils";
+import { cn, formatUSD, formatDuracao, formatGramas } from "@/lib/utils";
 import { ORIGEM_LABEL, STATUS_LABEL, type Filamento, type Produto } from "@/lib/schema";
 
 const STATUS_VARIANT = { ideia: "muted", prototipo: "warn", testado: "default", "a-venda": "good", pausado: "outline" } as const;
@@ -64,11 +64,11 @@ export function ProdutoCard({ produto, filamentos, custo, preco }: { produto: Pr
         <div className="mt-auto flex items-end justify-between border-t border-line pt-3">
           <span>
             <span className="block text-[11px] text-muted">Custo/un</span>
-            <span className="text-[14px] font-bold">{formatBRL(custo)}</span>
+            <span className="text-[14px] font-bold">{formatUSD(custo)}</span>
           </span>
           <span className="text-right">
-            <span className="block text-[11px] text-muted">Sugerido (Pix)</span>
-            <span className="text-[16px] font-extrabold text-accent">{preco ? formatBRL(preco) : "—"}</span>
+            <span className="block text-[11px] text-muted">Sugerido (direto)</span>
+            <span className="text-[16px] font-extrabold text-accent">{preco ? formatUSD(preco) : "—"}</span>
           </span>
         </div>
       </div>

@@ -7,13 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getCanais, getConfig, getFilamentos, getPerfis, getProdutos } from "@/lib/catalogo";
 import { custoDoProduto, precoSugerido } from "@/lib/calculo";
 import { STATUS, STATUS_LABEL } from "@/lib/schema";
+import { formatNum, formatUSD } from "@/lib/utils";
 
 const PASSOS = [
   { feito: true, titulo: "Catálogo e calculadora no ar", texto: "Este site: cada produto com arquivos, perfil e custo." },
   { feito: false, titulo: "Montar e calibrar a P1S", texto: "Siga o guia de primeira configuração da Bambu e rode a calibração completa." },
-  { feito: false, titulo: "Atualizar preços dos filamentos", texto: "Coloque em catalogo/filamentos o valor que você pagou em cada rolo." },
-  { feito: false, titulo: "Imprimir os dois protótipos", texto: "Chaveiro e placa Pix. Anote tempo e gramas reais no histórico do produto." },
-  { feito: false, titulo: "Fotos e primeiro anúncio", texto: "Com custo real, defina o preço por canal e publique." },
+  { feito: false, titulo: "Atualizar preços", texto: "Valor pago na P1S e em cada rolo, e a tarifa da sua conta de luz (catalogo/)." },
+  { feito: false, titulo: "Imprimir os dois protótipos", texto: "Chaveiro e placa QR. Anote tempo e gramas reais no histórico do produto." },
+  { feito: false, titulo: "Fotos e primeiro anúncio", texto: "Com o custo real, defina o preço por canal e publique (Etsy é um bom começo)." },
 ];
 
 export default function Dashboard() {
@@ -48,7 +49,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Produtos" value={produtos.length} hint={porStatus.map((x) => `${x.n} ${STATUS_LABEL[x.s].toLowerCase()}`).join(" · ") || "nenhum ainda"} />
-        <Stat label="Filamento em estoque" value={`${estoqueKg.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} kg`} hint={`${filamentos.length} rolos cadastrados`} />
+        <Stat label="Filamento em estoque" value={`${formatNum(estoqueKg)} kg`} hint={`${filamentos.length} rolos cadastrados`} />
         <Stat label="Perfis de impressão" value={perfis.length} hint={`${config.impressora.nome}`} />
         <Stat label="Impressões registradas" value={impressoes} hint={impressoes ? "no histórico dos produtos" : "registre a primeira!"} />
       </div>
@@ -101,7 +102,7 @@ export default function Dashboard() {
                   <span className="min-w-0 flex-1 truncate">
                     {f.material} {f.cor} <span className="text-muted">· {f.marca}</span>
                   </span>
-                  <span className="v2-mono text-[12px] text-muted">R$ {f.precoKg}/kg</span>
+                  <span className="v2-mono text-[12px] text-muted">{formatUSD(f.precoKg)}/kg</span>
                 </div>
               ))}
             </CardContent>

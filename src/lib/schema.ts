@@ -12,15 +12,15 @@ const data = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "data no formato AAAA-MM-DD
 export const configSchema = z.object({
   impressora: z.object({
     nome: z.string(),
-    valor: z.number().nonnegative().describe("Quanto custou a impressora (R$)"),
+    valor: z.number().nonnegative().describe("Quanto custou a impressora (US$)"),
     vidaUtilHoras: z.number().positive().describe("Horas de impressão até 'pagar' a máquina"),
-    manutencaoPorHora: z.number().nonnegative().describe("Bicos, PEI, correias, graxa (R$/h)"),
+    manutencaoPorHora: z.number().nonnegative().describe("Bicos, PEI, correias, graxa (US$/h)"),
     consumoMedioW: z.number().positive().describe("Consumo médio durante a impressão (W)"),
   }),
   energia: z.object({ tarifaKwh: z.number().nonnegative() }),
   maoDeObra: z.object({ valorHora: z.number().nonnegative() }),
   falhaPct: z.number().min(0).max(1).describe("Margem para impressões perdidas"),
-  impostoPct: z.number().min(0).max(1).describe("MEI = 0 (DAS fixo); Simples ≈ 0,04–0,06"),
+  impostoPct: z.number().min(0).max(1).describe("Custo por venda além das taxas. Sales tax é cobrado do cliente (e os marketplaces recolhem), então normalmente 0"),
   margemAlvoPct: z.number().min(0).max(0.95),
   embalagemPadrao: z.number().nonnegative(),
 });

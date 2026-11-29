@@ -9,16 +9,18 @@ const params = {
   falhaPct: 0.1,
 };
 
-const shopee: Canal = {
-  id: "shopee",
-  nome: "Shopee",
+// Tiered channel shaped like eBay (per-order fee changes at $10) plus a made-up third tier.
+const tiers: Canal = {
+  id: "tiers",
+  nome: "Faixas",
   faixas: [
-    { ate: 79.99, pct: 0.2, fixo: 4.5 },
-    { ate: 99.99, pct: 0.14, fixo: 16 },
-    { ate: null, pct: 0.14, fixo: 20 },
+    { ate: 10, pct: 0.136, fixo: 0.3 },
+    { ate: 50, pct: 0.136, fixo: 0.4 },
+    { ate: null, pct: 0.1, fixo: 2 },
   ],
 };
-const pix: Canal = { id: "pix", nome: "Pix", faixas: [{ ate: null, pct: 0, fixo: 0 }] };
+const direto: Canal = { id: "direto", nome: "Direto", faixas: [{ ate: null, pct: 0, fixo: 0 }] };
+const handmade: Canal = { id: "amazon-handmade", nome: "Amazon Handmade", faixas: [{ ate: 6.67, pct: 0, fixo: 1 }, { ate: null, pct: 0.15, fixo: 0 }] };
 
 describe("calcularCusto", () => {
   it("soma filamento, energia, máquina, falha e mão de obra por unidade", () => {
@@ -50,34 +52,42 @@ describe("calcularCusto", () => {
 });
 
 describe("taxas e preços", () => {
-  it("escolhe a faixa certa da Shopee", () => {
-    expect(faixaDoPreco(shopee, 50).fixo).toBe(4.5);
-    expect(faixaDoPreco(shopee, 85).fixo).toBe(16);
-    expect(faixaDoPreco(shopee, 300).fixo).toBe(20);
+  it("escolhe a faixa certa pelo preço", () => {
+    expect(faixaDoPreco(tiers, 8).fixo).toBe(0.3);
+    expect(faixaDoPreco(tiers, 10).fixo).toBe(0.3);
+    expect(faixaDoPreco(tiers, 25).fixo).toBe(0.4);
+    expect(faixaDoPreco(tiers, 300).fixo).toBe(2);
   });
 
   it("simula o lucro de uma venda", () => {
-    const v = simularVenda(50, 20, shopee, 0);
-    expect(v.taxa).toBeCloseTo(14.5);
-    expect(v.lucro).toBeCloseTo(15.5);
+    const v = simularVenda(20, 5, tiers, 0);
+    expect(v.taxa).toBeCloseTo(20 * 0.136 + 0.4);
+    expect(v.lucro).toBeCloseTo(20 - 3.12 - 5);
   });
 
-  it("sugere o menor preço que dá a margem pedida, já arredondado em ,90", () => {
-    const p = precoSugerido(20, pix, 0.4, 0)!;
-    expect(p).toBe(33.9); // 20 / 0,6 = 33,33
-    expect(simularVenda(p, 20, pix, 0).margem).toBeGreaterThanOrEqual(0.4);
+  it("aplica a taxa mínima da Amazon Handmade", () => {
+    expect(simularVenda(5, 1, handmade, 0).taxa).toBe(1);
+    expect(simularVenda(20, 1, handmade, 0).taxa).toBeCloseTo(3);
   });
 
-  it("respeita a faixa da Shopee e garante a margem", () => {
-    for (const custo of [5, 15, 30, 45]) {
-      const p = precoSugerido(custo, shopee, 0.3, 0)!;
-      expect(simularVenda(p, custo, shopee, 0).margem).toBeGreaterThanOrEqual(0.3 - 1e-9);
+  it("sugere o menor preço que dá a margem pedida, já arredondado em .99", () => {
+    const p = precoSugerido(20, direto, 0.4, 0)!;
+    expect(p).toBe(33.99); // 20 / 0.6 = 33.33
+    expect(simularVenda(p, 20, direto, 0).margem).toBeGreaterThanOrEqual(0.4);
+  });
+
+  it("respeita as faixas e garante a margem", () => {
+    for (const custo of [0.5, 2, 5, 15, 30]) {
+      for (const canal of [tiers, handmade]) {
+        const p = precoSugerido(custo, canal, 0.3, 0)!;
+        expect(simularVenda(p, custo, canal, 0).margem, `${canal.id} custo ${custo}`).toBeGreaterThanOrEqual(0.3 - 1e-9);
+      }
     }
   });
 
-  it("arredonda para o próximo ,90", () => {
-    expect(arredondar(23.41)).toBe(23.9);
-    expect(arredondar(23.95)).toBe(24.9);
-    expect(arredondar(23.9)).toBe(23.9);
+  it("arredonda para o próximo .99", () => {
+    expect(arredondar(23.41)).toBe(23.99);
+    expect(arredondar(23.995)).toBe(24.99);
+    expect(arredondar(23.99)).toBe(23.99);
   });
 });

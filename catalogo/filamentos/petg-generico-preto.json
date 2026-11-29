@@ -1,15 +1,15 @@
 {
   "id": "petg-generico-preto",
-  "marca": "Nacional (genérico)",
+  "marca": "Genérico (Elegoo, Sunlu…)",
   "material": "PETG",
   "cor": "Preto",
   "hex": "#202020",
-  "precoKg": 110,
+  "precoKg": 16,
   "pesoRoloG": 1000,
   "estoqueG": 0,
   "temperaturaBico": 245,
   "temperaturaMesa": 70,
   "amsCompativel": true,
   "presetBambu": "Generic PETG",
-  "notas": "Para peças que ficam no sol ou no carro (PLA amolece perto de 55 °C). Seque antes de usar."
+  "notas": "Para peças que ficam no sol ou dentro do carro (PLA amolece perto de 55 °C / 130 °F). Seque antes de usar."
 }

@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { calcularCusto, precoSugerido, simularVenda, type CustoInput } from "@/lib/calculo";
 import type { Canal, Config, Filamento } from "@/lib/schema";
-import { cn, formatBRL, formatDuracao, formatGramas, formatPct } from "@/lib/utils";
+import { cn, formatUSD, formatDuracao, formatGramas, formatPct } from "@/lib/utils";
 
 export type ProdutoResumo = { slug: string; nome: string; ams: { filamento: string; gramas: number }[]; input: CustoInput };
 
@@ -39,15 +39,15 @@ type Estado = {
   imposto: string;
 };
 
-const CHAVE = "prophecy-calc-v1";
+const CHAVE = "prophecy-calc-usd-v1";
 const MANUAL = "manual";
 
-/** Accepts "1,5" and "1.5". */
+/** Accepts "1.5" and also "1,5" (Brazilian habit). */
 const num = (s: string) => {
   const v = parseFloat(String(s).replace(/\s/g, "").replace(",", "."));
   return Number.isFinite(v) ? v : 0;
 };
-const str = (n: number, casas = 2) => String(Math.round(n * 10 ** casas) / 10 ** casas).replace(".", ",");
+const str = (n: number, casas = 2) => String(Math.round(n * 10 ** casas) / 10 ** casas);
 
 function padrao(config: Config, filamentos: Filamento[]): Estado {
   const f = filamentos.find((x) => x.material === "PLA") ?? filamentos[0];
@@ -109,7 +109,7 @@ function Campo({ label, value, onChange, prefixo, sufixo, className, dica }: { l
       <Label title={dica}>{label}</Label>
       <div className="relative">
         {prefixo && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12.5px] text-muted">{prefixo}</span>}
-        <Input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} className={cn(prefixo && "pl-9", sufixo && "pr-12", "v2-mono")} />
+        <Input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} className={cn(prefixo && "pl-7", sufixo && "pr-12", "v2-mono")} />
         {sufixo && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-muted">{sufixo}</span>}
       </div>
     </div>
@@ -270,7 +270,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
                     </Select>
                   </div>
                   <Campo label="Gramas" value={l.gramas} onChange={(v) => setLinha(l.id, { gramas: v })} sufixo="g" />
-                  <Campo label="Preço/kg" value={l.precoKg} onChange={(v) => setLinha(l.id, { precoKg: v })} prefixo="R$" />
+                  <Campo label="Preço/kg" value={l.precoKg} onChange={(v) => setLinha(l.id, { precoKg: v })} prefixo="$" />
                   <Button
                     variant="ghost"
                     size="icon"
@@ -311,8 +311,8 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
             <Campo label="+ minutos" value={e.minutos} onChange={set("minutos")} sufixo="min" />
             <Campo label="Unidades na mesa" value={e.unidades} onChange={set("unidades")} sufixo="un" />
             <Campo label="Mão de obra por unidade" value={e.maoDeObraMin} onChange={set("maoDeObraMin")} sufixo="min" dica="Tirar da mesa, acabamento, embalar" />
-            <Campo label="Embalagem por unidade" value={e.embalagem} onChange={set("embalagem")} prefixo="R$" />
-            <Campo label="Extras por unidade" value={e.extras} onChange={set("extras")} prefixo="R$" dica="Argolas, ímãs, parafusos, cartão…" />
+            <Campo label="Embalagem por unidade" value={e.embalagem} onChange={set("embalagem")} prefixo="$" />
+            <Campo label="Extras por unidade" value={e.extras} onChange={set("extras")} prefixo="$" dica="Argolas, ímãs, parafusos, cartão…" />
           </CardContent>
         </Card>
 
@@ -328,14 +328,14 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
           </CardHeader>
           {mostrarCustos && (
             <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <Campo label="Tarifa de energia" value={e.tarifaKwh} onChange={set("tarifaKwh")} prefixo="R$" sufixo="/kWh" />
+              <Campo label="Tarifa de energia" value={e.tarifaKwh} onChange={set("tarifaKwh")} prefixo="$" sufixo="/kWh" />
               <Campo label="Consumo médio" value={e.consumoW} onChange={set("consumoW")} sufixo="W" dica="Meça com uma tomada inteligente para ficar exato" />
-              <Campo label="Valor da impressora" value={e.valorImpressora} onChange={set("valorImpressora")} prefixo="R$" />
+              <Campo label="Valor da impressora" value={e.valorImpressora} onChange={set("valorImpressora")} prefixo="$" />
               <Campo label="Vida útil" value={e.vidaUtil} onChange={set("vidaUtil")} sufixo="h" />
-              <Campo label="Manutenção" value={e.manutencao} onChange={set("manutencao")} prefixo="R$" sufixo="/h" />
-              <Campo label="Seu tempo vale" value={e.valorHora} onChange={set("valorHora")} prefixo="R$" sufixo="/h" />
+              <Campo label="Manutenção" value={e.manutencao} onChange={set("manutencao")} prefixo="$" sufixo="/h" />
+              <Campo label="Seu tempo vale" value={e.valorHora} onChange={set("valorHora")} prefixo="$" sufixo="/h" />
               <Campo label="Margem de falha" value={e.falha} onChange={set("falha")} sufixo="%" />
-              <Campo label="Imposto por venda" value={e.imposto} onChange={set("imposto")} sufixo="%" dica="MEI: 0 (o DAS é fixo por mês)" />
+              <Campo label="Custo extra por venda" value={e.imposto} onChange={set("imposto")} sufixo="%" dica="Sales tax é cobrado do cliente (Etsy, eBay, Amazon e TikTok recolhem sozinhos), então normalmente fica 0" />
               <div className="flex items-end">
                 <Button variant="ghost" size="sm" onClick={() => setE((s) => ({ ...s, ...custosDoConfig(config) }))}>
                   <RotateCcw /> Voltar ao padrão
@@ -357,19 +357,19 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
               </CardDescription>
             </div>
             <span className="text-right">
-              <span className="block text-[28px] font-extrabold leading-none tracking-tight">{formatBRL(custo.total)}</span>
+              <span className="block text-[28px] font-extrabold leading-none tracking-tight">{formatUSD(custo.total)}</span>
             </span>
           </CardHeader>
           <CardContent>
             <div className="flex h-3 w-full overflow-hidden rounded-full bg-surface-2">
-              {partes.map((p) => (custo.total > 0 && p.v > 0 ? <span key={p.label} title={`${p.label}: ${formatBRL(p.v)}`} style={{ width: `${(p.v / custo.total) * 100}%`, background: p.cor }} /> : null))}
+              {partes.map((p) => (custo.total > 0 && p.v > 0 ? <span key={p.label} title={`${p.label}: ${formatUSD(p.v)}`} style={{ width: `${(p.v / custo.total) * 100}%`, background: p.cor }} /> : null))}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 sm:grid-cols-3">
               {partes.map((p) => (
                 <div key={p.label} className="flex items-center gap-2 text-[12.5px]">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: p.cor }} />
                   <span className="min-w-0 flex-1 truncate text-muted">{p.label}</span>
-                  <span className="v2-mono font-semibold">{formatBRL(p.v)}</span>
+                  <span className="v2-mono font-semibold">{formatUSD(p.v)}</span>
                 </div>
               ))}
             </div>
@@ -384,7 +384,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
             </div>
             <div className="flex gap-2">
               <Campo label="Margem de lucro" value={e.margem} onChange={set("margem")} sufixo="%" className="w-32" />
-              <Campo label="Testar um preço" value={e.precoTeste} onChange={set("precoTeste")} prefixo="R$" className="w-36" />
+              <Campo label="Testar um preço" value={e.precoTeste} onChange={set("precoTeste")} prefixo="$" className="w-36" />
             </div>
           </CardHeader>
           <CardContent className="px-2 pb-2">
@@ -395,7 +395,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
                   <TableHead className="text-right">Preço</TableHead>
                   <TableHead className="text-right">Taxas</TableHead>
                   <TableHead className="text-right">Lucro</TableHead>
-                  {precoTeste > 0 && <TableHead className="text-right">A {formatBRL(precoTeste)}</TableHead>}
+                  {precoTeste > 0 && <TableHead className="text-right">A {formatUSD(precoTeste)}</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -410,16 +410,16 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
                         {v && (
                           <span className="v2-mono block text-[11px] text-muted">
                             {formatPct(v.taxaPct)}
-                            {v.taxaFixa ? ` + ${formatBRL(v.taxaFixa)}` : ""}
+                            {v.taxaFixa ? ` + ${formatUSD(v.taxaFixa)}` : ""}
                           </span>
                         )}
                       </TableCell>
-                      <TableCell className="text-right text-[15px] font-extrabold text-accent">{p ? formatBRL(p) : "—"}</TableCell>
-                      <TableCell className="v2-mono text-right text-muted">{v ? formatBRL(v.taxa + v.imposto) : "—"}</TableCell>
-                      <TableCell className="v2-mono text-right">{v ? formatBRL(v.lucro) : "—"}</TableCell>
+                      <TableCell className="text-right text-[15px] font-extrabold text-accent">{p ? formatUSD(p) : "—"}</TableCell>
+                      <TableCell className="v2-mono text-right text-muted">{v ? formatUSD(v.taxa + v.imposto) : "—"}</TableCell>
+                      <TableCell className="v2-mono text-right">{v ? formatUSD(v.lucro) : "—"}</TableCell>
                       {t && (
                         <TableCell className={cn("v2-mono text-right font-semibold", t.lucro < 0 ? "text-bad" : "text-good")}>
-                          {formatBRL(t.lucro)}
+                          {formatUSD(t.lucro)}
                           <span className="block text-[11px] font-normal">{formatPct(t.margem, 0)}</span>
                         </TableCell>
                       )}
@@ -429,7 +429,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
               </TableBody>
             </Table>
             <p className="px-3 pb-2 pt-3 text-[11.5px] text-muted">
-              Preços arredondados para cima em ,90. As taxas dos marketplaces são de referência:{" "}
+              Preços arredondados para cima em .99. As taxas dos marketplaces são de referência:{" "}
               <a href="/canais" className="text-accent hover:underline">
                 confira em Canais e taxas
               </a>

@@ -114,11 +114,11 @@ export function precoSugerido(custo: number, canal: Canal, margem: number, impos
   return null;
 }
 
-/** Rounds up to the next "x,90" price (R$ 23,41 → R$ 23,90). */
+/** Rounds up to the next "x.99" price, the usual US price point ($23.41 → $23.99). */
 export function arredondar(p: number): number {
   if (!Number.isFinite(p) || p <= 0) return 0;
   const base = Math.floor(p);
-  const alvo = base + 0.9;
+  const alvo = base + 0.99;
   return Math.round((p <= alvo ? alvo : alvo + 1) * 100) / 100;
 }
 

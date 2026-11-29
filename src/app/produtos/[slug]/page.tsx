@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getCanais, getConfig, getFilamentos, getPerfis, getProduto, getProdutos } from "@/lib/catalogo";
 import { custoDoProduto, precoSugerido, simularVenda } from "@/lib/calculo";
-import { cn, formatBRL, formatDuracao, formatGramas, formatPct } from "@/lib/utils";
+import { cn, fmtData, formatUSD, formatDuracao, formatGramas, formatPct } from "@/lib/utils";
 
 export function generateStaticParams() {
   return getProdutos().map((p) => ({ slug: p.slug }));
@@ -207,7 +207,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                 <CardHeader>
                   <CardTitle>Preço por canal</CardTitle>
                   <CardDescription>
-                    Sugerido para {formatPct(config.margemAlvoPct, 0)} de lucro sobre o preço{config.impostoPct ? `, com ${formatPct(config.impostoPct)} de imposto` : " (MEI, sem imposto por venda)"}. Taxas em{" "}
+                    Sugerido para {formatPct(config.margemAlvoPct, 0)} de lucro sobre o preço{config.impostoPct ? `, com ${formatPct(config.impostoPct)} de custo extra por venda` : " (sales tax é pago pelo cliente)"}. Taxas em{" "}
                     <Link href="/canais" className="text-accent hover:underline">
                       Canais e taxas
                     </Link>
@@ -234,15 +234,15 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                         return (
                           <TableRow key={c.id}>
                             <TableCell className="font-semibold">{c.nome}</TableCell>
-                            <TableCell className="text-right font-bold text-accent">{sug ? formatBRL(sug) : "—"}</TableCell>
-                            <TableCell className="v2-mono text-right text-muted">{v ? formatBRL(v.taxa) : "—"}</TableCell>
-                            <TableCell className="v2-mono text-right">{v ? formatBRL(v.lucro) : "—"}</TableCell>
+                            <TableCell className="text-right font-bold text-accent">{sug ? formatUSD(sug) : "—"}</TableCell>
+                            <TableCell className="v2-mono text-right text-muted">{v ? formatUSD(v.taxa) : "—"}</TableCell>
+                            <TableCell className="v2-mono text-right">{v ? formatUSD(v.lucro) : "—"}</TableCell>
                             <TableCell className="text-right">
                               {vp ? (
                                 <span>
-                                  {formatBRL(praticado!)}
+                                  {formatUSD(praticado!)}
                                   <span className={cn("block text-[11px]", vp.lucro < 0 ? "text-bad" : "text-good")}>
-                                    {formatBRL(vp.lucro)} ({formatPct(vp.margem, 0)})
+                                    {formatUSD(vp.lucro)} ({formatPct(vp.margem, 0)})
                                   </span>
                                 </span>
                               ) : (
@@ -324,7 +324,7 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
                       <TableBody>
                         {[...produto.impressoes].reverse().map((i, k) => (
                           <TableRow key={k}>
-                            <TableCell className="v2-mono whitespace-nowrap">{i.data.split("-").reverse().join("/")}</TableCell>
+                            <TableCell className="v2-mono whitespace-nowrap">{fmtData(i.data)}</TableCell>
                             <TableCell>
                               <Badge variant={RESULTADO[i.resultado].v}>{RESULTADO[i.resultado].label}</Badge>
                             </TableCell>
@@ -358,12 +358,12 @@ export default async function ProdutoPage({ params }: { params: Promise<{ slug: 
             <CardContent>
               {linhasCusto.map((l) => (
                 <Kv key={l.label} label={l.label} mono>
-                  {formatBRL(l.v)}
+                  {formatUSD(l.v)}
                 </Kv>
               ))}
               <div className="mt-3 flex items-baseline justify-between rounded-lg bg-surface-2 px-3 py-2.5">
                 <span className="text-[13px] font-bold">Custo total</span>
-                <span className="text-[20px] font-extrabold">{formatBRL(custo.total)}</span>
+                <span className="text-[20px] font-extrabold">{formatUSD(custo.total)}</span>
               </div>
             </CardContent>
           </Card>

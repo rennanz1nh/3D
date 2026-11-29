@@ -5,12 +5,12 @@
   "material": "PLA",
   "cor": "Preto",
   "hex": "#1A1A1A",
-  "precoKg": 140,
+  "precoKg": 20,
   "pesoRoloG": 1000,
   "estoqueG": 1000,
   "temperaturaBico": 220,
   "temperaturaMesa": 55,
   "amsCompativel": true,
   "presetBambu": "Bambu PLA Basic",
-  "notas": "Preço de referência: troque pelo valor que você pagou no rolo."
+  "notas": "Preço de referência (Bambu US, ~$20/kg em promoção de 4 rolos). Troque pelo valor que você pagou."
 }

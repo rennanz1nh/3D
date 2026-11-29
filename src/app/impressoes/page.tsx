@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getProdutos } from "@/lib/catalogo";
-import { formatDuracao, formatGramas } from "@/lib/utils";
+import { fmtData, formatDuracao, formatGramas } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Impressões" };
 
@@ -43,7 +43,7 @@ export default function Impressoes() {
               <TableBody>
                 {linhas.map((l, k) => (
                   <TableRow key={k}>
-                    <TableCell className="v2-mono whitespace-nowrap">{l.data.split("-").reverse().join("/")}</TableCell>
+                    <TableCell className="v2-mono whitespace-nowrap">{fmtData(l.data)}</TableCell>
                     <TableCell>
                       <Link href={`/produtos/${l.produto.slug}`} className="font-semibold hover:text-accent">
                         {l.produto.nome}

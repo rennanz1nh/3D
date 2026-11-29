@@ -5,11 +5,13 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-export const formatBRL = (n: number) => brl.format(Number.isFinite(n) ? n : 0);
+// The studio sells in the US: money in dollars, numbers in US format (1,234.56).
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+export const formatUSD = (n: number) => usd.format(Number.isFinite(n) ? n : 0);
+export const formatNum = (n: number, digits = 1) => (Number.isFinite(n) ? n : 0).toLocaleString("en-US", { maximumFractionDigits: digits });
 
 export const formatPct = (n: number, digits = 1) =>
-  `${(Number.isFinite(n) ? n * 100 : 0).toLocaleString("pt-BR", { maximumFractionDigits: digits, minimumFractionDigits: 0 })}%`;
+  `${(Number.isFinite(n) ? n * 100 : 0).toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 })}%`;
 
 /** 135 → "2h 15min" */
 export function formatDuracao(min: number) {
@@ -20,4 +22,10 @@ export function formatDuracao(min: number) {
   return m ? `${h}h ${m}min` : `${h}h`;
 }
 
-export const formatGramas = (g: number) => `${(Number.isFinite(g) ? g : 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} g`;
+/** "2026-11-29" → "11/29/2026" (US date order). */
+export const fmtData = (iso: string) => {
+  const [a, m, d] = iso.split("-");
+  return `${m}/${d}/${a}`;
+};
+
+export const formatGramas = (g: number) => `${formatNum(g)} g`;

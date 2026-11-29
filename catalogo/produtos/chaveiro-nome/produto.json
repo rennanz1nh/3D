@@ -4,15 +4,44 @@
   "categoria": "Personalizados",
   "status": "prototipo",
   "resumo": "Chaveiro com nome em relevo, contorno que se ajusta ao tamanho do nome. Ótimo para lembrancinhas em lote.",
-  "tags": ["personalizado", "multicor", "lembrancinha"],
-  "licenca": { "tipo": "propria", "notas": "Modelo paramétrico criado pela Prophecy Studio." },
-  "dimensoesMm": { "x": 68, "y": 19, "z": 4.2 },
-  "arquivos": [
-    { "caminho": "arquivos/chaveiro-nome.scad", "tipo": "scad", "descricao": "Modelo paramétrico (OpenSCAD)" },
-    { "caminho": "arquivos/chaveiro-base.stl", "tipo": "stl", "descricao": "Exemplo “Prophecy” — base" },
-    { "caminho": "arquivos/chaveiro-texto.stl", "tipo": "stl", "descricao": "Exemplo “Prophecy” — texto" }
+  "tags": [
+    "personalizado",
+    "multicor",
+    "lembrancinha"
   ],
-  "personalizacao": [{ "campo": "Nome", "descricao": "Até ~12 letras fica no tamanho padrão", "exemplo": "Ana" }],
+  "licenca": {
+    "tipo": "propria",
+    "notas": "Modelo paramétrico criado pela Prophecy Studio."
+  },
+  "dimensoesMm": {
+    "x": 68,
+    "y": 19,
+    "z": 4.2
+  },
+  "arquivos": [
+    {
+      "caminho": "arquivos/chaveiro-nome.scad",
+      "tipo": "scad",
+      "descricao": "Modelo paramétrico (OpenSCAD)"
+    },
+    {
+      "caminho": "arquivos/chaveiro-base.stl",
+      "tipo": "stl",
+      "descricao": "Exemplo “Prophecy” — base"
+    },
+    {
+      "caminho": "arquivos/chaveiro-texto.stl",
+      "tipo": "stl",
+      "descricao": "Exemplo “Prophecy” — texto"
+    }
+  ],
+  "personalizacao": [
+    {
+      "campo": "Nome",
+      "descricao": "Até ~12 letras fica no tamanho padrão",
+      "exemplo": "Ana"
+    }
+  ],
   "impressao": {
     "perfil": "pla-020-multicor",
     "placa": "Textured PEI",
@@ -20,18 +49,33 @@
     "unidadesPorMesa": 12,
     "tempoMin": 75,
     "ams": [
-      { "slot": 1, "filamento": "pla-basic-preto", "parte": "Base", "gramas": 40 },
-      { "slot": 3, "filamento": "pla-basic-amarelo", "parte": "Nome", "gramas": 3.6 }
+      {
+        "slot": 1,
+        "filamento": "pla-basic-preto",
+        "parte": "Base",
+        "gramas": 40
+      },
+      {
+        "slot": 3,
+        "filamento": "pla-basic-amarelo",
+        "parte": "Nome",
+        "gramas": 3.6
+      }
     ],
     "purgaG": 3,
     "origem": "estimado"
   },
   "venda": {
     "maoDeObraMin": 3,
-    "embalagem": 0.8,
-    "extras": [{ "item": "Argola de metal", "valor": 0.6 }],
+    "embalagem": 0.25,
+    "extras": [
+      {
+        "item": "Argola de metal",
+        "valor": 0.12
+      }
+    ],
     "precos": {}
   },
   "impressoes": [],
-  "notas": "Rende mais em lote: uma mesa com 12 nomes tem uma troca de cor só. Peso e tempo estimados a partir do volume (12 unidades por mesa): troque pelos números do Bambu Studio."
+  "notas": "Rende mais em lote: uma mesa com 12 nomes tem uma troca de cor só. Funciona muito bem em pacotes (festas, times, turmas da escola). Peso e tempo estimados a partir do volume (12 unidades por mesa): troque pelos números do Bambu Studio."
 }

@@ -1,53 +1,54 @@
 [
   {
     "id": "venda-direta",
-    "nome": "Venda direta (Pix)",
+    "nome": "Direto (dinheiro / Zelle)",
     "faixas": [{ "ate": null, "pct": 0, "fixo": 0 }],
-    "notas": "WhatsApp, Instagram, feiras e encomendas pagas por Pix. Sem taxa."
+    "notas": "Feiras, encomendas e amigos pagando em dinheiro ou Zelle. Sem taxa."
   },
   {
-    "id": "link-pagamento",
-    "nome": "Cartão / link de pagamento",
-    "faixas": [{ "ate": null, "pct": 0.045, "fixo": 0 }],
-    "notas": "Valor de referência para maquininha ou link (crédito à vista). Troque pela taxa do seu provedor."
-  },
-  {
-    "id": "shopee",
-    "nome": "Shopee",
-    "faixas": [
-      { "ate": 79.99, "pct": 0.2, "fixo": 4.5 },
-      { "ate": 99.99, "pct": 0.14, "fixo": 16 },
-      { "ate": 199.99, "pct": 0.14, "fixo": 20 },
-      { "ate": null, "pct": 0.14, "fixo": 26 }
-    ],
-    "notas": "Tabela por faixa de preço (comissão + taxa fixa por item). Vendedor CPF com mais de 450 pedidos em 90 dias paga R$ 3 a mais por item. Fontes de terceiros divergem: confira na Central do Vendedor antes de precificar.",
-    "fonte": "https://ecommercenapratica.com/blog/taxa-shopee/",
+    "id": "cartao",
+    "nome": "Cartão / link (Stripe, Square)",
+    "faixas": [{ "ate": null, "pct": 0.029, "fixo": 0.3 }],
+    "notas": "Taxa padrão online do Stripe/Square (2,9% + $0.30). No Square presencial é menor (≈2,6% + $0.15). Venmo Business ≈1,9% + $0.10.",
+    "fonte": "https://stripe.com/pricing",
     "conferidoEm": "2026-11-29"
   },
   {
-    "id": "ml-classico",
-    "nome": "Mercado Livre Clássico",
-    "faixas": [
-      { "ate": 18.99, "pct": 0.12, "fixo": 6.25 },
-      { "ate": 48.99, "pct": 0.12, "fixo": 6.65 },
-      { "ate": 78.99, "pct": 0.12, "fixo": 7.75 },
-      { "ate": null, "pct": 0.12, "fixo": 0 }
-    ],
-    "notas": "Comissão varia por categoria (≈10–14%). Abaixo de R$ 79 há um custo por unidade: os valores aqui são os do envio próprio/Flex; nas outras formas de envio ele varia por peso e tamanho. Use o simulador de custos do ML para confirmar.",
-    "fonte": "https://blog.bling.com.br/taxas-mercado-livre/",
+    "id": "etsy",
+    "nome": "Etsy",
+    "faixas": [{ "ate": null, "pct": 0.095, "fixo": 0.45 }],
+    "notas": "6,5% de transação + 3% + $0.25 de pagamento + $0.20 do anúncio (renova a cada venda). Se a venda vier de Offsite Ads, soma mais 15% (12% acima de $10k/ano). Etsy recolhe o sales tax.",
+    "fonte": "https://www.etsy.com/legal/fees/",
     "conferidoEm": "2026-11-29"
   },
   {
-    "id": "ml-premium",
-    "nome": "Mercado Livre Premium",
+    "id": "ebay",
+    "nome": "eBay",
     "faixas": [
-      { "ate": 18.99, "pct": 0.17, "fixo": 6.25 },
-      { "ate": 48.99, "pct": 0.17, "fixo": 6.65 },
-      { "ate": 78.99, "pct": 0.17, "fixo": 7.75 },
-      { "ate": null, "pct": 0.17, "fixo": 0 }
+      { "ate": 10, "pct": 0.136, "fixo": 0.3 },
+      { "ate": null, "pct": 0.136, "fixo": 0.4 }
     ],
-    "notas": "Premium ≈15–19% conforme a categoria, com parcelamento sem juros para o comprador. Mesmo custo por unidade do Clássico abaixo de R$ 79.",
-    "fonte": "https://blog.bling.com.br/taxas-mercado-livre/",
+    "notas": "Final value fee ≈13,6% na maioria das categorias (sem loja) + $0.30 por pedido até $10 e $0.40 acima. Com assinatura de loja a taxa cai um pouco.",
+    "fonte": "https://www.ebay.com/help/selling/fees-credits-invoices/selling-fees?id=4822",
+    "conferidoEm": "2026-11-29"
+  },
+  {
+    "id": "tiktok-shop",
+    "nome": "TikTok Shop",
+    "faixas": [{ "ate": null, "pct": 0.08, "fixo": 0 }],
+    "notas": "A tabela publicada diz 6%, mas vendedores relatam 8% desde ago/2026: usamos 8% para não errar para menos. Comissão de afiliados (10–20%) é à parte. Novos vendedores pagam 3% nos primeiros 30 dias.",
+    "fonte": "https://seller-us.tiktok.com/university/",
+    "conferidoEm": "2026-11-29"
+  },
+  {
+    "id": "amazon-handmade",
+    "nome": "Amazon Handmade",
+    "faixas": [
+      { "ate": 6.67, "pct": 0, "fixo": 1 },
+      { "ate": null, "pct": 0.15, "fixo": 0 }
+    ],
+    "notas": "15% de referral fee com mínimo de $1.00 por item (por isso abaixo de $6.67 vira $1 fixo). Sem mensalidade no Handmade depois da aprovação.",
+    "fonte": "https://sell.amazon.com/programs/handmade",
     "conferidoEm": "2026-11-29"
   }
 ]

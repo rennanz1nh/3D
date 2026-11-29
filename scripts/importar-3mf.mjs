@@ -2,8 +2,8 @@
 // Imports the real slice numbers from a Bambu Studio .3mf into a product.
 //
 //   npm run importar-3mf -- caminho/arquivo.3mf                      → só mostra o que tem no arquivo
-//   npm run importar-3mf -- arquivo.3mf --produto placa-pix          → mostra o que mudaria
-//   npm run importar-3mf -- arquivo.3mf --produto placa-pix --aplicar → grava no produto.json
+//   npm run importar-3mf -- arquivo.3mf --produto placa-qr          → mostra o que mudaria
+//   npm run importar-3mf -- arquivo.3mf --produto placa-qr --aplicar → grava no produto.json
 //
 // Opções: --placa 2 (qual placa do projeto, padrão 1)  --unidades 12 (peças na mesa)
 // Com --aplicar o .3mf também é copiado para catalogo/produtos/<slug>/arquivos/, porque
