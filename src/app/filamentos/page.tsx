@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Thermometer } from "lucide-react";
 import { Stat } from "@/components/shell/PageHeader";
-import { CadastroFilamento } from "@/components/filamentos/CadastroFilamento";
+import { BotaoEditar, CabecalhoFilamentos, FilamentosProvider, PainelFilamento } from "@/components/filamentos/FormFilamento";
 import { Carretel } from "@/components/filamentos/Carretel";
 import { Badge } from "@/components/ui/badge";
 import { getFilamentos, getProdutos } from "@/lib/catalogo";
@@ -19,16 +19,19 @@ export default function Filamentos() {
   const acabando = filamentos.filter((f) => f.estoqueG != null && f.estoqueG / f.pesoRoloG < 0.2);
 
   return (
-    <div>
-      <CadastroFilamento
-        idsExistentes={filamentos.map((f) => f.id)}
+    <FilamentosProvider>
+      <CabecalhoFilamentos
         eyebrow="Impressão"
         titulo="Filamentos"
         descricao="Os rolos que temos, com cor, preço e quanto sobrou. O preço por kg entra no custo de todos os produtos."
       />
+      <PainelFilamento idsExistentes={filamentos.map((f) => f.id)} />
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Rolos" value={filamentos.length} hint={`${new Set(filamentos.map((f) => f.material)).size} materiais`} />
+        <Stat label="Rolos" value={filamentos.length} hint={(() => {
+            const n = new Set(filamentos.map((f) => f.material)).size;
+            return `${n} ${n === 1 ? "material" : "materiais"}`;
+          })()} />
         <Stat label="Em estoque" value={`${formatNum(estoqueG / 1000)} kg`} hint="somando todos os rolos" />
         <Stat label="Valor em estoque" value={formatUSD(valor)} hint="pelo preço por kg" />
         <Stat label="Acabando" value={acabando.length} hint={acabando.length ? acabando.map((f) => `${f.material} ${f.cor}`).join(", ") : "nenhum rolo abaixo de 20%"} />
@@ -94,7 +97,7 @@ export default function Filamentos() {
                   </p>
                 )}
                 {f.notas && <p className="leading-snug text-muted">{f.notas}</p>}
-                <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+                <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
                   {usos.length ? (
                     usos.map((p) => (
                       <Link key={p.slug} href={`/produtos/${p.slug}`}>
@@ -107,11 +110,14 @@ export default function Filamentos() {
                     <span className="text-[11.5px] text-muted">Ainda não usado em produtos</span>
                   )}
                 </div>
+                <div className="border-t border-line pt-3">
+                  <BotaoEditar filamento={f} />
+                </div>
               </div>
             </div>
           );
         })}
       </div>
-    </div>
+    </FilamentosProvider>
   );
 }

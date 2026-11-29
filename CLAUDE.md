@@ -6,6 +6,7 @@
 - O site é 100% estático: lê `catalogo/` em build (`src/lib/catalogo.ts`, validado pelos schemas zod de `src/lib/schema.ts`). Não há banco de dados.
 - Toda conta de custo/preço fica em `src/lib/calculo.ts` (funções puras, com testes). A calculadora e as páginas de produto usam as mesmas funções.
 - Visual: tokens do "Admin V2" do repositório cosmetic-marketplace (`src/app/globals.css`, classes `bg-surface`, `text-muted`, `border-line`, `bg-pill`, `text-accent`…). Componentes estilo shadcn em `src/components/ui`.
+- Página do produto: visualizador 3D com three.js (`src/components/produto/Visualizador3D.tsx`, só no cliente), análise de malha em `src/lib/analise-malha.ts` e dicas em `src/lib/dicas-impressao.ts` (funções puras, com testes). Cada STL usa a cor do slot indicado em `arquivos[].slot`.
 - `scripts/publicar-arquivos.mjs` copia fotos/arquivos de cada produto para `public/catalogo/` (gerado, fora do git) antes de `dev`/`build`.
 - Geradores (`scripts/placa-qr.mjs`, `scripts/chaveiro.mjs`) usam OpenSCAD 2021 e gravam em `pedidos/` (fora do git: dados de cliente).
 - Antes de commitar: `npm run validar`, `npm test`, `npx tsc --noEmit`, `npx eslint .`, `npm run build`.

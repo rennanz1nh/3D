@@ -8,7 +8,6 @@ import {
   AvisoEstimado,
   CustoDetalhe,
   FichaKv,
-  Galeria,
   Historico,
   NotaPrecos,
   Numero,
@@ -21,6 +20,21 @@ import {
   Voltar,
 } from "./blocos";
 import type { DadosProduto } from "./dados";
+import { VisualizadorProduto } from "./VisualizadorProduto";
+
+/** STL parts of the product, each coloured with the filament of its AMS slot. */
+function pecas3d(d: DadosProduto) {
+  return d.produto.arquivosDisco
+    .filter((a) => a.tipo === "stl" && a.existe)
+    .map((a) => {
+      const slot = d.ams.find((s) => s.slot === a.slot);
+      return {
+        url: a.url,
+        nome: slot?.parte ?? a.caminho.split("/").pop()!.replace(/\.stl$/i, ""),
+        cor: slot?.filamentoInfo.hex ?? "#9CA3AF",
+      };
+    });
+}
 
 function Bloco({ titulo, descricao, children, className, semPadding }: { titulo: React.ReactNode; descricao?: React.ReactNode; children: React.ReactNode; className?: string; semPadding?: boolean }) {
   return (
@@ -70,7 +84,17 @@ export function PaginaProduto({ d }: { d: DadosProduto }) {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
-          <Galeria d={d} />
+          <VisualizadorProduto
+            nome={d.produto.nome}
+            fotos={d.produto.fotos}
+            pecas={pecas3d(d)}
+            contexto={{
+              perfil: d.perfil,
+              orientacao: d.imp.orientacao,
+              materiais: d.ams.map((a) => a.filamentoInfo.material),
+              slots: d.ams.map((a) => ({ slot: a.slot, nome: `${a.filamentoInfo.material} ${a.filamentoInfo.cor}`, parte: a.parte })),
+            }}
+          />
           <Tabs defaultValue="impressao" className="mt-6">
             <TabsList>
               <TabsTrigger value="impressao">Impressão</TabsTrigger>

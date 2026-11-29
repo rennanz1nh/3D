@@ -47,4 +47,4 @@ module texto() {
 }
 
 if (parte == "base" || parte == "tudo") color("#1A1A1A") base();
-if (parte == "texto" || parte == "tudo") color("#F4C430") texto();
+if (parte == "texto" || parte == "tudo") color("#F4F4F0") texto();

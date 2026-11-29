@@ -1,27 +1,17 @@
-import { LayoutDashboard, Package, Spool, SlidersHorizontal, Calculator, ClipboardList, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, Package, Spool, SlidersHorizontal, Calculator, type LucideIcon } from "lucide-react";
 
 export type NavItem = { title: string; url: string; icon: LucideIcon; exact?: boolean };
 export type NavSection = { title: string; items: NavItem[] };
 
+// One menu, no section headers.
 export const SECTIONS: NavSection[] = [
   {
-    title: "Estúdio",
+    title: "",
     items: [
       { title: "Dashboard", url: "/", icon: LayoutDashboard, exact: true },
       { title: "Produtos", url: "/produtos", icon: Package },
-      { title: "Impressões", url: "/impressoes", icon: ClipboardList },
-    ],
-  },
-  {
-    title: "Impressão",
-    items: [
       { title: "Filamentos", url: "/filamentos", icon: Spool },
       { title: "Perfis", url: "/perfis", icon: SlidersHorizontal },
-    ],
-  },
-  {
-    title: "Vendas",
-    items: [
       { title: "Calculadora", url: "/calculadora", icon: Calculator },
     ],
   },

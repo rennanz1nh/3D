@@ -4,20 +4,66 @@
   "categoria": "Pequenos negócios",
   "status": "prototipo",
   "resumo": "Placa de balcão com QR Code para Venmo, Cash App, PayPal, avaliação no Google, Instagram ou cardápio. Nome do negócio em destaque. Duas cores no AMS.",
-  "tags": ["personalizado", "multicor", "b2b", "qr-code"],
-  "licenca": { "tipo": "propria", "notas": "Modelo paramétrico criado pela Prophecy Studio. Não use logos de Venmo/Cash App/PayPal na placa (marca registrada): só texto." },
-  "dimensoesMm": { "x": 100, "y": 140, "z": 3.2 },
+  "tags": [
+    "personalizado",
+    "multicor",
+    "b2b",
+    "qr-code"
+  ],
+  "licenca": {
+    "tipo": "propria",
+    "notas": "Modelo paramétrico criado pela Prophecy Studio. Não use logos de Venmo/Cash App/PayPal na placa (marca registrada): só texto."
+  },
+  "dimensoesMm": {
+    "x": 100,
+    "y": 140,
+    "z": 3.2
+  },
   "arquivos": [
-    { "caminho": "arquivos/placa-qr.scad", "tipo": "scad", "descricao": "Modelo paramétrico (OpenSCAD). Use o script para gerar." },
-    { "caminho": "arquivos/qr-dados.scad", "tipo": "scad", "descricao": "Dados do QR de exemplo (gerado pelo script)" },
-    { "caminho": "arquivos/exemplo/base.stl", "tipo": "stl", "descricao": "Exemplo — base (cor clara)" },
-    { "caminho": "arquivos/exemplo/detalhes.stl", "tipo": "stl", "descricao": "Exemplo — QR, textos e moldura (cor escura)" }
+    {
+      "caminho": "arquivos/placa-qr.scad",
+      "tipo": "scad",
+      "descricao": "Modelo paramétrico (OpenSCAD). Use o script para gerar."
+    },
+    {
+      "caminho": "arquivos/qr-dados.scad",
+      "tipo": "scad",
+      "descricao": "Dados do QR de exemplo (gerado pelo script)"
+    },
+    {
+      "caminho": "arquivos/exemplo/base.stl",
+      "tipo": "stl",
+      "descricao": "Exemplo — base (cor clara)",
+      "slot": 2
+    },
+    {
+      "caminho": "arquivos/exemplo/detalhes.stl",
+      "tipo": "stl",
+      "descricao": "Exemplo — QR, textos e moldura (cor escura)",
+      "slot": 1
+    }
   ],
   "personalizacao": [
-    { "campo": "Link do QR", "descricao": "Usuário do Venmo / Cash App / PayPal, ou qualquer link (review do Google, Instagram, cardápio)", "exemplo": "venmo: sweet-treats" },
-    { "campo": "Nome do negócio", "descricao": "Texto grande embaixo do QR", "exemplo": "Sweet Treats Bakery" },
-    { "campo": "Título", "descricao": "Texto de cima", "exemplo": "SCAN TO PAY · LEAVE US A REVIEW · FOLLOW US" },
-    { "campo": "Cores", "descricao": "Base clara + detalhes escuros (o QR precisa de contraste)", "exemplo": "branco + preto" }
+    {
+      "campo": "Link do QR",
+      "descricao": "Usuário do Venmo / Cash App / PayPal, ou qualquer link (review do Google, Instagram, cardápio)",
+      "exemplo": "venmo: sweet-treats"
+    },
+    {
+      "campo": "Nome do negócio",
+      "descricao": "Texto grande embaixo do QR",
+      "exemplo": "Sweet Treats Bakery"
+    },
+    {
+      "campo": "Título",
+      "descricao": "Texto de cima",
+      "exemplo": "SCAN TO PAY · LEAVE US A REVIEW · FOLLOW US"
+    },
+    {
+      "campo": "Cores",
+      "descricao": "Base clara + detalhes escuros (o QR precisa de contraste)",
+      "exemplo": "branco + preto"
+    }
   ],
   "impressao": {
     "perfil": "pla-020-multicor",
@@ -26,8 +72,18 @@
     "unidadesPorMesa": 1,
     "tempoMin": 85,
     "ams": [
-      { "slot": 2, "filamento": "pla-basic-branco", "parte": "Base", "gramas": 30 },
-      { "slot": 1, "filamento": "pla-basic-preto", "parte": "QR, textos e moldura", "gramas": 4 }
+      {
+        "slot": 2,
+        "filamento": "pla-basic-branco",
+        "parte": "Base",
+        "gramas": 30
+      },
+      {
+        "slot": 1,
+        "filamento": "pla-basic-preto",
+        "parte": "QR, textos e moldura",
+        "gramas": 4
+      }
     ],
     "purgaG": 4,
     "origem": "estimado"
@@ -35,7 +91,12 @@
   "venda": {
     "maoDeObraMin": 15,
     "embalagem": 1,
-    "extras": [{ "item": "Fita dupla face / pé de apoio", "valor": 0.4 }],
+    "extras": [
+      {
+        "item": "Fita dupla face / pé de apoio",
+        "valor": 0.4
+      }
+    ],
     "precos": {}
   },
   "impressoes": [],

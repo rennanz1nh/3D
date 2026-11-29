@@ -10,9 +10,8 @@ O site tem o mesmo visual do painel Cosmetic Marketplace: tema claro/escuro, men
 |---|---|
 | `/` Dashboard | Resumo, produtos, primeiros passos, filamentos do AMS |
 | `/produtos` | Catálogo agrupado por status (ideia → protótipo → testado → à venda) |
-| `/produtos/<slug>` | Fotos, cores no AMS, perfil, custos, preço por canal, arquivos para baixar, histórico |
-| `/impressoes` | Histórico de todas as impressões |
-| `/filamentos` | Rolos com a cor, preço/kg, estoque, temperaturas e preset do Bambu Studio; botão **Cadastrar filamento** gera o arquivo do rolo novo |
+| `/produtos/<slug>` | **Modelo 3D interativo** (lê os .stl, mostra nas cores do AMS sobre a mesa da P1S), **análise do arquivo** (malha fechada, cabe na mesa, apoio, balanços) e **dicas de impressão**; números do produto, cores no AMS, perfil, custos, preço por canal, downloads e histórico |
+| `/filamentos` | Rolos com a cor, preço/kg, estoque, temperaturas e preset do Bambu Studio; botões **Cadastrar filamento** e **Editar** geram o arquivo do rolo |
 | `/perfis` | Nossos perfis de processo e quais produtos usam cada um |
 | `/calculadora` | Calculadora de custo e preço (direto/Zelle, cartão, Etsy, eBay, TikTok Shop, Amazon Handmade) |
 
@@ -83,6 +82,7 @@ O site lê tudo de `catalogo/` na hora do build. Para atualizar, basta editar o 
 | `licenca.tipo` | `"propria"` | `propria`, `comercial`, `nao-comercial` (não vender!), `verificar` |
 | `impressao.perfil` | `"pla-020-multicor"` | id de um arquivo em `catalogo/perfis/` |
 | `impressao.unidadesPorMesa` | `12` | tempo e gramas são da mesa inteira; o custo é dividido |
+| `arquivos[].slot` | `2` | slot do AMS (cor) daquela parte, usado no visualizador 3D |
 | `impressao.ams[]` | `{ "slot": 1, "filamento": "pla-basic-preto", "parte": "Base", "gramas": 40 }` | uma linha por cor |
 | `impressao.purgaG` | `3` | desperdício da troca de cor (fica 0 quando vem do 3MF, porque já está somado) |
 | `impressao.origem` | `"estimado"` | `estimado`, `fatiado` (Bambu Studio), `medido` (pesado depois de impresso) |

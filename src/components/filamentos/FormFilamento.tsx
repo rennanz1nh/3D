@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Check, ClipboardCopy, Download, Plus, X } from "lucide-react";
+import { createContext, useContext, useMemo, useState } from "react";
+import { Check, ClipboardCopy, Download, Pencil, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MATERIAIS } from "@/lib/schema";
+import { MATERIAIS, type Filamento } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Carretel } from "./Carretel";
@@ -72,28 +72,95 @@ function Campo({ label, children, className }: { label: string; children: React.
   );
 }
 
-/** Page header with a "Cadastrar filamento" button; the form opens full-width below it and
- *  builds the JSON file of the new filament for catalogo/filamentos/. */
-export function CadastroFilamento({ idsExistentes, eyebrow, titulo, descricao }: { idsExistentes: string[]; eyebrow: string; titulo: string; descricao: string }) {
-  const [aberto, setAberto] = useState(false);
+// ── Page state: which filament form is open (new one, or editing an existing roll) ─────────
+type Alvo = Filamento | "novo" | null;
+const Ctx = createContext<{ alvo: Alvo; abrir: (a: Exclude<Alvo, null>) => void; fechar: () => void }>({ alvo: null, abrir: () => {}, fechar: () => {} });
+
+export function FilamentosProvider({ children }: { children: React.ReactNode }) {
+  const [alvo, setAlvo] = useState<Alvo>(null);
+  const abrir = (a: Exclude<Alvo, null>) => {
+    setAlvo(a);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  return <Ctx.Provider value={{ alvo, abrir, fechar: () => setAlvo(null) }}>{children}</Ctx.Provider>;
+}
+
+/** Page header with the "Cadastrar filamento" button. */
+export function CabecalhoFilamentos({ eyebrow, titulo, descricao }: { eyebrow: string; titulo: string; descricao: string }) {
+  const { alvo, abrir } = useContext(Ctx);
+  return (
+    <PageHeader
+      eyebrow={eyebrow}
+      title={titulo}
+      description={descricao}
+      actions={
+        !alvo && (
+          <Button onClick={() => abrir("novo")}>
+            <Plus /> Cadastrar filamento
+          </Button>
+        )
+      }
+    />
+  );
+}
+
+/** "Editar" button on each filament card. */
+export function BotaoEditar({ filamento }: { filamento: Filamento }) {
+  const { abrir } = useContext(Ctx);
+  return (
+    <Button variant="outline" size="sm" onClick={() => abrir(filamento)}>
+      <Pencil /> Editar
+    </Button>
+  );
+}
+
+/** The open form (new or edit), full width under the header. */
+export function PainelFilamento({ idsExistentes }: { idsExistentes: string[] }) {
+  const { alvo, fechar } = useContext(Ctx);
+  if (!alvo) return null;
+  return <FormFilamento key={alvo === "novo" ? "novo" : alvo.id} inicial={alvo === "novo" ? null : alvo} idsExistentes={idsExistentes} onFechar={fechar} />;
+}
+
+const texto = (v: number | undefined | null) => (v == null ? "" : String(v));
+
+function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filamento | null; idsExistentes: string[]; onFechar: () => void }) {
+  const editando = !!inicial;
   const [copiado, setCopiado] = useState(false);
-  const [f, setF] = useState({
-    marca: "Bambu Lab",
-    linha: "PLA Basic",
-    material: "PLA" as Material,
-    cor: "Preto",
-    hex: "#1A1A1A",
-    precoKg: "20",
-    pesoRoloG: "1000",
-    estoqueG: "1000",
-    temperaturaBico: "220",
-    temperaturaMesa: "55",
-    presetBambu: "Bambu PLA Basic",
-    notas: "",
-  });
+  const [f, setF] = useState(
+    inicial
+      ? {
+          marca: inicial.marca,
+          linha: inicial.linha ?? "",
+          material: inicial.material as Material,
+          cor: inicial.cor,
+          hex: inicial.hex,
+          precoKg: texto(inicial.precoKg),
+          pesoRoloG: texto(inicial.pesoRoloG),
+          estoqueG: texto(inicial.estoqueG),
+          temperaturaBico: texto(inicial.temperaturaBico),
+          temperaturaMesa: texto(inicial.temperaturaMesa),
+          presetBambu: inicial.presetBambu ?? "",
+          notas: inicial.notas ?? "",
+        }
+      : {
+          marca: "Bambu Lab",
+          linha: "PLA Basic",
+          material: "PLA" as Material,
+          cor: "Preto",
+          hex: "#1A1A1A",
+          precoKg: "20",
+          pesoRoloG: "1000",
+          estoqueG: "1000",
+          temperaturaBico: "220",
+          temperaturaMesa: "55",
+          presetBambu: "Bambu PLA Basic",
+          notas: "",
+        }
+  );
   const set = (k: keyof typeof f) => (v: string) => setF((s) => ({ ...s, [k]: v }));
 
-  const id = slug(`${f.material} ${f.marca.split(" ")[0]} ${f.cor}`);
+  // Editing keeps the id (products point to it); a new roll gets one from material + brand + colour.
+  const id = inicial ? inicial.id : slug(`${f.material} ${f.marca.split(" ")[0]} ${f.cor}`);
   const repetido = idsExistentes.includes(id);
   const json = useMemo(() => {
     const o: Record<string, unknown> = {
@@ -135,32 +202,18 @@ export function CadastroFilamento({ idsExistentes, eyebrow, titulo, descricao }:
     }
   };
 
-  const cabecalho = (
-    <PageHeader
-      eyebrow={eyebrow}
-      title={titulo}
-      description={descricao}
-      actions={
-        !aberto && (
-          <Button onClick={() => setAberto(true)}>
-            <Plus /> Cadastrar filamento
-          </Button>
-        )
-      }
-    />
-  );
-  if (!aberto) return cabecalho;
-
   return (
-    <>
-    {cabecalho}
     <Card className="mb-5 w-full border-flag/60">
       <CardHeader className="flex-row items-start justify-between gap-3">
         <div>
-          <CardTitle>Cadastrar filamento</CardTitle>
-          <CardDescription>Preencha e baixe o arquivo. Ele vai para catalogo/filamentos/ (ou me mande os dados no chat que eu adiciono).</CardDescription>
+          <CardTitle>{editando ? `Editar ${inicial.material} ${inicial.cor}` : "Cadastrar filamento"}</CardTitle>
+          <CardDescription>
+            {editando
+              ? `Altere o que precisar e baixe o arquivo: ele substitui catalogo/filamentos/${id}.json (ou me mande as mudanças no chat que eu aplico).`
+              : "Preencha e baixe o arquivo. Ele vai para catalogo/filamentos/ (ou me mande os dados no chat que eu adiciono)."}
+          </CardDescription>
         </div>
-        <Button variant="ghost" size="icon" aria-label="Fechar" onClick={() => setAberto(false)}>
+        <Button variant="ghost" size="icon" aria-label="Fechar" onClick={onFechar}>
           <X />
         </Button>
       </CardHeader>
@@ -255,7 +308,7 @@ export function CadastroFilamento({ idsExistentes, eyebrow, titulo, descricao }:
             {FORA_DO_AMS.includes(f.material) && <p className="text-[11.5px] font-semibold text-warn">Use pelo carretel externo, não pelo AMS</p>}
           </div>
           <p className="v2-mono break-all text-[11.5px] text-muted">catalogo/filamentos/{id}.json</p>
-          {repetido && <p className="text-[12px] font-semibold text-warn">Já existe um filamento com esse nome: o arquivo novo vai substituir o antigo.</p>}
+          {!editando && repetido && <p className="text-[12px] font-semibold text-warn">Já existe um filamento com esse nome: o arquivo novo vai substituir o antigo.</p>}
           <Button onClick={baixar} disabled={!valido}>
             <Download /> Baixar arquivo
           </Button>
@@ -265,6 +318,5 @@ export function CadastroFilamento({ idsExistentes, eyebrow, titulo, descricao }:
         </div>
       </CardContent>
     </Card>
-    </>
   );
 }

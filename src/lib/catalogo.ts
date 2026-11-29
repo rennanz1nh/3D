@@ -64,7 +64,7 @@ export type ProdutoCompleto = Produto & {
   /** Photos found in catalogo/produtos/<slug>/fotos, as public URLs. */
   fotos: string[];
   /** Files that actually exist on disk, with their public URL and size. */
-  arquivosDisco: { caminho: string; url: string; bytes: number; existe: boolean; tipo: Produto["arquivos"][number]["tipo"]; descricao?: string }[];
+  arquivosDisco: { caminho: string; url: string; bytes: number; existe: boolean; tipo: Produto["arquivos"][number]["tipo"]; descricao?: string; slot?: number }[];
   /** Zip with the whole arquivos/ folder, built by scripts/publicar-arquivos.mjs (null when there are no files). */
   zipUrl: string | null;
 };

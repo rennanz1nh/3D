@@ -48,11 +48,12 @@ export function AppShell({ children, printer, amsCores }: { children: React.Reac
         <nav className="v2-noscrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-3.5">
           {SECTIONS.map((section) => (
             <div key={section.title} className="flex flex-col gap-0.5">
-              {rail ? (
-                <div className="mx-2 mb-2 h-px bg-line" />
-              ) : (
-                <p className="v2-mono mb-1.5 px-2.5 text-[10px] uppercase tracking-[0.18em] text-muted">{section.title}</p>
-              )}
+              {section.title &&
+                (rail ? (
+                  <div className="mx-2 mb-2 h-px bg-line" />
+                ) : (
+                  <p className="v2-mono mb-1.5 px-2.5 text-[10px] uppercase tracking-[0.18em] text-muted">{section.title}</p>
+                ))}
               {section.items.map((item) => {
                 const on = itemActive(pathname, item);
                 return (
@@ -114,7 +115,7 @@ export function AppShell({ children, printer, amsCores }: { children: React.Reac
           <div className="flex flex-col gap-[18px]">
             {SECTIONS.map((section) => (
               <div key={section.title} className="flex flex-col gap-2.5">
-                <p className="v2-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">{section.title}</p>
+                {section.title && <p className="v2-mono text-[10.5px] uppercase tracking-[0.18em] text-muted">{section.title}</p>}
                 <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
                   {section.items.map((item, i) => (
                     <Link key={item.url} href={item.url} className={cn("flex h-[50px] items-center gap-3 px-3.5 text-sm font-semibold", i > 0 && "border-t border-line")}>

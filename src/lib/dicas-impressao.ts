@@ -1,0 +1,74 @@
+import type { AnaliseMalha } from "./analise-malha";
+
+/* Step-by-step tips to set up the P1S for one product, from the mesh analysis plus the
+   product's profile and AMS slots. */
+
+export type ContextoDicas = {
+  perfil: { nome: string; alturaCamada: number; paredes: number; preenchimentoPct: number; padraoPreenchimento: string; placa: string; suportes: string; brim: string };
+  orientacao?: string;
+  materiais: string[];
+  slots: { slot: number; nome: string; parte: string }[];
+  /** Per part: name and its Z range, to know when each colour starts. */
+  partes: { nome: string; zMin: number; zMax: number }[];
+};
+
+export type Dica = { titulo: string; texto: string; destaque?: boolean };
+
+const mm = (n: number) => (Math.round(n * 10) / 10).toLocaleString("en-US");
+
+export function gerarDicas(a: AnaliseMalha, c: ContextoDicas): { antes: Dica[]; fatiar: Dica[]; depois: Dica[] } {
+  const [sx, sy, sz] = a.tamanho;
+  const contatoPct = a.contatoMesaMm2 / Math.max(1, sx * sy);
+  const balancoPct = a.balancoMm2 / Math.max(1, a.areaMm2);
+  const alta = sz / Math.max(1, Math.min(sx, sy)) > 2.5;
+  const multicor = c.slots.length > 1;
+  const soPLA = c.materiais.every((m) => m.startsWith("PLA"));
+  const reparar = a.bordasAbertas > 0 || a.arestasNaoManifold > 0 || a.normaisInvertidas;
+  const zBase = a.min[2];
+  const partesAcima = c.partes.filter((p) => p.zMin > zBase + 0.1);
+  const relevoFino = partesAcima.some((p) => p.zMax - p.zMin <= 1.6);
+
+  const antes: Dica[] = [
+    { titulo: "Placa limpa", texto: `Use a ${c.perfil.placa}. Lave com água e detergente e não encoste os dedos onde a peça vai ficar: gordura da mão é a causa nº 1 de peça soltando.` },
+    multicor
+      ? { titulo: "Carregue o AMS", texto: c.slots.map((s) => `slot ${s.slot}: ${s.nome} (${s.parte})`).join(" · ") + ". No Bambu Studio, confira se cada slot aparece com o filamento certo.", destaque: true }
+      : { titulo: "Filamento", texto: `${c.slots[0]?.nome ?? "Filamento"} no AMS ou no carretel externo, com o tipo certo selecionado no Bambu Studio.` },
+    ...(soPLA ? [{ titulo: "PLA com a P1S fechada", texto: "Para PLA, deixe a tampa de vidro de cima aberta (ou a porta entreaberta). Fechada, a câmara esquenta e o PLA pode entupir o bico." }] : []),
+  ];
+
+  const fatiar: Dica[] = [
+    ...(reparar ? [{ titulo: "Conserte o modelo antes", texto: "O arquivo tem problemas de malha. No Bambu Studio: botão direito na peça → Consertar modelo. Depois fatie de novo.", destaque: true }] : []),
+    { titulo: `Perfil ${c.perfil.nome}`, texto: `Camada ${c.perfil.alturaCamada} mm, ${c.perfil.paredes} paredes, ${c.perfil.preenchimentoPct}% ${c.perfil.padraoPreenchimento}.` },
+    multicor
+      ? { titulo: "Importe as partes juntas", texto: "Arraste todos os .stl de uma vez e responda “Sim” quando o Bambu Studio perguntar se é um objeto com várias partes. Depois pinte cada parte com o slot dela." }
+      : { titulo: "Importar", texto: "Arraste o arquivo para o Bambu Studio e use “Deitar na face” (tecla F) se a peça não vier apoiada." },
+    { titulo: "Orientação", texto: c.orientacao ? `${c.orientacao}.` : "Deite a peça na maior face plana; é a que dá mais aderência e menos suporte." },
+    ...(contatoPct < 0.3 || alta
+      ? [{ titulo: "Ative o brim", texto: alta ? "A peça é alta e estreita: brim externo de 5 mm evita que ela solte ou tombe no meio da impressão." : `Pouca área encosta na mesa (${mm(a.contatoMesaMm2)} mm²): brim externo de 5 mm segura a peça.`, destaque: true }]
+      : [{ titulo: "Sem brim", texto: "A base é grande e plana: brim no automático já basta." }]),
+    ...(balancoPct >= 0.02
+      ? [{ titulo: "Suporte em árvore", texto: `${Math.round(balancoPct * 100)}% da peça fica no ar. Ative Suporte → Árvore (automático), ângulo limite 30°.`, destaque: true }]
+      : [{ titulo: "Sem suporte", texto: "Nada fica pendurado acima de 45°: deixe o suporte desligado." }]),
+    ...(multicor
+      ? [
+          {
+            titulo: "Troca de cor",
+            texto:
+              partesAcima.length > 0
+                ? `As cores de cima começam em ${partesAcima.map((p) => `${mm(p.zMin)} mm (${p.nome})`).join(", ")}. Até lá é uma cor só, então há poucas trocas e pouca purga. Deixe a torre de purga ligada e marque “Purgar no preenchimento”.`
+                : "As cores se misturam nas mesmas camadas: deixe a torre de purga ligada e marque “Purgar no preenchimento” para gastar menos.",
+          },
+        ]
+      : []),
+    ...(relevoFino ? [{ titulo: "Acabamento do relevo", texto: "O relevo de cima é fino. Ative Passar a ferro (Ironing) só nas superfícies do topo para ficar liso; se as letras tiverem traço fino, use camada 0.12 mm." }] : []),
+    { titulo: "Antes de enviar", texto: "Confira a pré-visualização camada por camada (barra lateral) e deixe marcados “Nivelamento da mesa” e “Calibração de fluxo” na primeira vez com cada filamento." },
+  ];
+
+  const depois: Dica[] = [
+    { titulo: "Primeira camada", texto: "Acompanhe os 2–3 primeiros minutos pela câmera ou ao vivo: se a linha não grudar, cancele, limpe a placa e tente de novo." },
+    { titulo: "Tirar da mesa", texto: "Espere a placa esfriar uns minutos, tire a placa e flexione: a peça solta sozinha, sem espátula." },
+    { titulo: "Registre", texto: "Anote tempo e gramas reais no histórico do produto. Na próxima, é só repetir." },
+  ];
+
+  return { antes, fatiar, depois };
+}

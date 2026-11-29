@@ -27,12 +27,14 @@
     {
       "caminho": "arquivos/chaveiro-base.stl",
       "tipo": "stl",
-      "descricao": "Exemplo “Prophecy” — base"
+      "descricao": "Exemplo “Prophecy” — base",
+      "slot": 1
     },
     {
       "caminho": "arquivos/chaveiro-texto.stl",
       "tipo": "stl",
-      "descricao": "Exemplo “Prophecy” — texto"
+      "descricao": "Exemplo “Prophecy” — texto",
+      "slot": 2
     }
   ],
   "personalizacao": [
@@ -56,8 +58,8 @@
         "gramas": 40
       },
       {
-        "slot": 3,
-        "filamento": "pla-basic-amarelo",
+        "slot": 2,
+        "filamento": "pla-basic-branco",
         "parte": "Nome",
         "gramas": 3.6
       }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Calculator, Download, FileBox, FileCode2, History, Image as ImageIcon, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Calculator, Download, FileBox, FileCode2, History, TriangleAlert } from "lucide-react";
 import { Kv, OrigemBadge, StatusBadge, Swatch, Vazio, valorAjuste } from "@/components/catalogo/bits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -72,26 +72,6 @@ export function AvisoEstimado({ d }: { d: DadosProduto }) {
       <p>
         Tempo e gramas são <b>estimativas</b>. Depois de fatiar no Bambu Studio, rode <code className="v2-mono">npm run importar-3mf</code> com o arquivo exportado para ficar exato.
       </p>
-    </div>
-  );
-}
-
-export function Galeria({ d }: { d: DadosProduto }) {
-  const fotos = d.produto.fotos;
-  if (!fotos.length)
-    return (
-      <Vazio titulo="Sem fotos" icon={ImageIcon}>
-        Coloque imagens em catalogo/produtos/{d.produto.slug}/fotos.
-      </Vazio>
-    );
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {fotos.map((f, i) => (
-        <a key={f} href={f} target="_blank" rel="noreferrer" className={cn("overflow-hidden rounded-xl border border-line bg-surface-2", i === 0 && fotos.length % 2 === 1 && "col-span-2")}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={f} alt={`${d.produto.nome} — foto ${i + 1}`} className="aspect-[4/3] h-full w-full object-contain p-3" />
-        </a>
-      ))}
     </div>
   );
 }

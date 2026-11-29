@@ -22,7 +22,7 @@ export default function CalculadoraPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Vendas"
+        eyebrow="Preços"
         title="Calculadora de preço"
         description="Custo real por unidade (filamento, purga do AMS, energia, desgaste, falhas, mão de obra) e o preço para ter lucro em cada canal. Os valores ficam salvos neste navegador."
       />

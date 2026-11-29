@@ -124,6 +124,7 @@ export const produtoSchema = z.object({
         caminho: z.string().describe("Relativo à pasta do produto"),
         tipo: z.enum(["3mf", "stl", "step", "scad", "svg", "outro"]),
         descricao: z.string().optional(),
+        slot: z.number().int().min(1).max(16).optional().describe("Slot do AMS (cor) desta parte, para o visualizador 3D"),
       })
     )
     .default([]),
