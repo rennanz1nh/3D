@@ -1,4 +1,5 @@
 import "server-only";
+import { CHAVE_PUBLICA as CHAVE_PADRAO, URL_SUPABASE as URL_PADRAO } from "./arquivos";
 
 /* Prophecy Studios data lives in the "prophecy_3d" area of the Supabase project
    prophecy-cosmetic. Tables are private; the site only talks to two functions:
@@ -6,8 +7,8 @@ import "server-only";
 
 // Both values are public by design (the publishable key is what any browser gets); writes are
 // protected by the studio password checked inside the database. Env vars override them.
-const URL_SUPABASE = process.env.SUPABASE_URL ?? "https://wtsvvdyomltsmtxvafru.supabase.co";
-const CHAVE = process.env.SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_LAqlmazOjjHv3vYukBd8hw_ecHFjnok";
+const URL_SUPABASE = process.env.SUPABASE_URL ?? URL_PADRAO;
+const CHAVE = process.env.SUPABASE_PUBLISHABLE_KEY ?? CHAVE_PADRAO;
 
 export const supabaseConfigurado = () => !!(URL_SUPABASE && CHAVE);
 

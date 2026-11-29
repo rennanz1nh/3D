@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { mesclarArquivos, type ArquivoNuvem, type ArquivoProduto } from "./arquivos";
 import { rpc, supabaseConfigurado } from "./supabase";
 import { canaisSchema, configSchema, filamentoSchema, perfilSchema, produtoSchema, type Canal, type Config, type Filamento, type Perfil, type Produto } from "./schema";
 
@@ -84,12 +85,10 @@ export function getPerfis(): Perfil[] {
 }
 
 export type ProdutoCompleto = Produto & {
-  /** Photos found in catalogo/produtos/<slug>/fotos, as public URLs. */
+  /** Photos of the product, as public URLs (Supabase bucket; local copy as fallback). */
   fotos: string[];
-  /** Files that actually exist on disk, with their public URL and size. */
-  arquivosDisco: { caminho: string; url: string; bytes: number; existe: boolean; tipo: Produto["arquivos"][number]["tipo"]; descricao?: string; slot?: number }[];
-  /** Zip with the whole arquivos/ folder, built by scripts/publicar-arquivos.mjs (null when there are no files). */
-  zipUrl: string | null;
+  /** Files of the product with their public URL and size (Supabase bucket; local copy as fallback). */
+  arquivosDisco: ArquivoProduto[];
 };
 
 const IMG = /\.(png|jpe?g|webp|gif|avif)$/i;
@@ -126,12 +125,41 @@ export function getProdutos(): ProdutoCompleto[] {
           url: `/catalogo/${p.slug}/${a.caminho.split("/").map(encodeURIComponent).join("/")}`,
         };
       });
-      const temArquivos = fs.existsSync(path.join(dir, "arquivos")) && fs.readdirSync(path.join(dir, "arquivos")).length > 0;
-      return { ...p, fotos, arquivosDisco, zipUrl: temArquivos ? `/catalogo/${p.slug}/${p.slug}-arquivos.zip` : null };
+      return { ...p, fotos, arquivosDisco };
     })
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
 export function getProduto(slug: string) {
   return getProdutos().find((p) => p.slug === slug) ?? null;
+}
+
+/** Everything in the prophecy-3d bucket (produtos/<slug>/...), or null if Supabase is unreachable. */
+export async function carregarArquivosNuvem(): Promise<ArquivoNuvem[] | null> {
+  if (!supabaseConfigurado()) return null;
+  try {
+    const lista = await rpc<ArquivoNuvem[]>("p3d_listar_arquivos", {}, { revalidate: 300, tags: ["arquivos"] });
+    return Array.isArray(lista) ? lista : null;
+  } catch (e) {
+    console.warn("Arquivos: usando a cópia local (Supabase indisponível):", (e as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Products with photos and files served from Supabase Storage (bucket prophecy-3d). Falls back to
+ * the local copy in public/catalogo (scripts/publicar-arquivos.mjs) when the bucket can't be read.
+ */
+export async function carregarProdutos(): Promise<ProdutoCompleto[]> {
+  const locais = getProdutos();
+  const nuvem = await carregarArquivosNuvem();
+  if (!nuvem) return locais;
+  return locais.map((p) => {
+    const { fotos, arquivos } = mesclarArquivos(p.slug, p.arquivos, nuvem);
+    return { ...p, fotos, arquivosDisco: arquivos };
+  });
+}
+
+export async function carregarProduto(slug: string) {
+  return (await carregarProdutos()).find((p) => p.slug === slug) ?? null;
 }

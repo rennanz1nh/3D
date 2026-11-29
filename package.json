@@ -13,7 +13,8 @@
     "chaveiro": "node scripts/chaveiro.mjs",
     "predev": "node scripts/publicar-arquivos.mjs",
     "prebuild": "node scripts/publicar-arquivos.mjs",
-    "placa-qr": "node scripts/placa-qr.mjs"
+    "placa-qr": "node scripts/placa-qr.mjs",
+    "enviar-arquivos": "node scripts/enviar-arquivos.mjs"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.17",

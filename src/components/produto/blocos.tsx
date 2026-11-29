@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn, fmtData, formatDuracao, formatGramas, formatPct, formatUSD } from "@/lib/utils";
+import { ApagarArquivo, BaixarTudo, EnviarArquivos } from "./ArquivosNuvem";
 import type { DadosProduto } from "./dados";
 
 /* Building blocks of the product page (src/components/produto/PaginaProduto.tsx). */
@@ -39,13 +40,9 @@ export function Selos({ d }: { d: DadosProduto }) {
 export function Acoes({ d }: { d: DadosProduto }) {
   return (
     <div className="flex shrink-0 flex-wrap gap-2">
-      {d.produto.zipUrl && (
-        <Button asChild>
-          <a href={d.produto.zipUrl} download>
-            <Download /> Baixar arquivos (.zip)
-          </a>
-        </Button>
-      )}
+      <BaixarTudo slug={d.produto.slug} arquivos={d.produto.arquivosDisco.filter((a) => a.existe)}>
+        Baixar arquivos (.zip)
+      </BaixarTudo>
       <Button asChild variant="outline">
         <Link href={`/calculadora?produto=${d.produto.slug}`}>
           <Calculator /> Calculadora
@@ -76,22 +73,27 @@ export function AvisoEstimado({ d }: { d: DadosProduto }) {
   );
 }
 
-/** Download list: one row per file plus the zip button. */
+/** Download list (files in Supabase Storage): one row per file, zip, upload and delete. */
 export function Arquivos({ d }: { d: DadosProduto }) {
   const lista = d.produto.arquivosDisco;
+  const slug = d.produto.slug;
+  const naNuvem = lista.some((a) => a.url.startsWith("http"));
   return (
     <div className="flex flex-col gap-1.5">
       {lista.map((a) =>
         a.existe ? (
-          <a key={a.caminho} href={a.url} download className="group flex items-center gap-2.5 rounded-lg border border-line px-3 py-2 transition-colors hover:border-flag hover:bg-surface-2">
-            {a.tipo === "scad" ? <FileCode2 className="h-4 w-4 shrink-0 text-muted" /> : <FileBox className="h-4 w-4 shrink-0 text-accent" />}
-            <span className="min-w-0 flex-1">
-              <span className="v2-mono block truncate text-[12px] font-semibold">{a.caminho.split("/").pop()}</span>
-              <span className="block truncate text-[11.5px] text-muted">{a.descricao}</span>
-            </span>
-            <span className="v2-mono shrink-0 text-[11px] text-muted">{bytes(a.bytes)}</span>
-            <Download className="h-4 w-4 shrink-0 text-muted group-hover:text-ink" />
-          </a>
+          <div key={a.caminho} data-arquivo={a.caminho} className="flex items-center gap-1">
+            <a href={a.url} download className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-line px-3 py-2 transition-colors hover:border-flag hover:bg-surface-2">
+              {a.tipo === "scad" ? <FileCode2 className="h-4 w-4 shrink-0 text-muted" /> : <FileBox className="h-4 w-4 shrink-0 text-accent" />}
+              <span className="min-w-0 flex-1">
+                <span className="v2-mono block truncate text-[12px] font-semibold">{a.caminho.split("/").pop()}</span>
+                <span className="block truncate text-[11.5px] text-muted">{a.descricao ?? (a.extra ? "Arquivo extra (fora do produto.json)" : "")}</span>
+              </span>
+              <span className="v2-mono shrink-0 text-[11px] text-muted">{bytes(a.bytes)}</span>
+              <Download className="h-4 w-4 shrink-0 text-muted group-hover:text-ink" />
+            </a>
+            {naNuvem && <ApagarArquivo slug={slug} caminho={a.caminho} />}
+          </div>
         ) : (
           <div key={a.caminho} className="flex items-center gap-2.5 rounded-lg border border-dashed border-line px-3 py-2">
             <FileBox className="h-4 w-4 shrink-0 text-muted" />
@@ -100,14 +102,12 @@ export function Arquivos({ d }: { d: DadosProduto }) {
           </div>
         )
       )}
-      {!lista.length && <p className="text-[12.5px] text-muted">Nenhum arquivo ainda: coloque em catalogo/produtos/{d.produto.slug}/arquivos/.</p>}
-      {d.produto.zipUrl && (
-        <Button asChild className="mt-1.5">
-          <a href={d.produto.zipUrl} download>
-            <Download /> Baixar tudo (.zip)
-          </a>
-        </Button>
-      )}
+      {!lista.length && <p className="text-[12.5px] text-muted">Nenhum arquivo ainda. Use “Enviar arquivos” abaixo.</p>}
+      <BaixarTudo slug={slug} arquivos={lista.filter((a) => a.existe)} className="mt-1.5">
+        Baixar tudo (.zip)
+      </BaixarTudo>
+      <EnviarArquivos slug={slug} />
+      <p className="text-[11px] text-muted">{naNuvem ? "Guardados no Supabase (bucket prophecy-3d)." : "Supabase fora do ar: mostrando a cópia do repositório."}</p>
     </div>
   );
 }

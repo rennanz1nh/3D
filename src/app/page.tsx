@@ -4,7 +4,7 @@ import { PageHeader, Stat } from "@/components/shell/PageHeader";
 import { ProdutoCard } from "@/components/catalogo/bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { carregarFilamentos, getCanais, getConfig, getPerfis, getProdutos } from "@/lib/catalogo";
+import { carregarFilamentos, getCanais, getConfig, getPerfis, carregarProdutos } from "@/lib/catalogo";
 import { custoDoProduto, precoSugerido } from "@/lib/calculo";
 import { STATUS, STATUS_LABEL } from "@/lib/schema";
 import { formatNum, formatUSD } from "@/lib/utils";
@@ -19,7 +19,7 @@ const PASSOS = [
 
 export default async function Dashboard() {
   const config = getConfig();
-  const produtos = getProdutos();
+  const produtos = await carregarProdutos();
   const filamentos = await carregarFilamentos();
   const perfis = getPerfis();
   const direta = getCanais().find((c) => c.id === "venda-direta") ?? getCanais()[0];

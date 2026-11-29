@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { ProdutoCard, Vazio } from "@/components/catalogo/bits";
-import { carregarFilamentos, getCanais, getConfig, getProdutos } from "@/lib/catalogo";
+import { carregarFilamentos, getCanais, getConfig, carregarProdutos } from "@/lib/catalogo";
 import { custoDoProduto, precoSugerido } from "@/lib/calculo";
 import { STATUS, STATUS_LABEL } from "@/lib/schema";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Produtos" };
 
 export default async function Produtos() {
   const config = getConfig();
-  const produtos = getProdutos();
+  const produtos = await carregarProdutos();
   const filamentos = await carregarFilamentos();
   const direta = getCanais().find((c) => c.id === "venda-direta") ?? getCanais()[0];
   const grupos = STATUS.map((s) => ({ s, itens: produtos.filter((p) => p.status === s) })).filter((g) => g.itens.length);

@@ -35,6 +35,7 @@ Abra http://localhost:3000. Outros comandos:
 | `npm run placa-qr -- …` | Gera uma placa QR “Scan to Pay” para um cliente (veja abaixo) |
 | `npm run chaveiro -- "Ana" "Bruno"` | Gera chaveiros com nome |
 | `npm run importar-3mf -- arquivo.3mf --produto slug` | Puxa tempo e gramas reais do Bambu Studio |
+| `P3D_SENHA='…' npm run enviar-arquivos` | Envia fotos e arquivos dos produtos para o Supabase |
 
 Os geradores de modelo usam o [OpenSCAD](https://openscad.org/) (instale e deixe no PATH).
 
@@ -57,12 +58,22 @@ pedidos/                 saída dos geradores com dados de cliente (fora do git)
 src/                     o site (Next.js 16 + Tailwind 4)
 ```
 
-O site lê tudo de `catalogo/` na hora do build. Para atualizar, basta editar o JSON e fazer o push. Se um campo estiver errado, `npm run validar` (e o build) avisa qual arquivo e qual campo.
+O site lê os JSON de `catalogo/` na hora do build. Para atualizar, basta editar o JSON e fazer o push.
+
+**Arquivos e fotos ficam no Supabase** (bucket `prophecy-3d`, pasta `produtos/<slug>/`). Dá para enviar, apagar e baixar tudo direto no card **Arquivos** da página do produto (pede a senha do estúdio). Se colocar arquivos na pasta do repositório, mande para o Supabase com:
+
+```bash
+P3D_SENHA='senha do estúdio' npm run enviar-arquivos
+```
+
+O comando só envia o que mudou. A cópia do repositório fica de reserva caso o Supabase esteja fora do ar.
+
+Se um campo estiver errado, `npm run validar` (e o build) avisa qual arquivo e qual campo.
 
 ## Fluxo de um produto novo
 
 1. **Crie a pasta** `catalogo/produtos/<slug>/` (slug com letras minúsculas e hífen) e copie um `produto.json` existente como base.
-2. **Coloque os arquivos** em `arquivos/` e liste-os em `arquivos` no JSON.
+2. **Coloque os arquivos** em `arquivos/`, liste-os em `arquivos` no JSON e rode `npm run enviar-arquivos` (ou envie pelo site).
 3. **Fatie no Bambu Studio** usando o perfil do catálogo. Depois use *Arquivo → Exportar → Exportar arquivo fatiado da placa*.
 4. **Importe os números reais:**
    ```bash

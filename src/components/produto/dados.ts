@@ -1,11 +1,11 @@
 import "server-only";
-import { carregarFilamentos, getCanais, getConfig, getPerfis, getProduto } from "@/lib/catalogo";
+import { carregarFilamentos, carregarProduto, getCanais, getConfig, getPerfis } from "@/lib/catalogo";
 import { custoDoProduto, precoSugerido, simularVenda } from "@/lib/calculo";
 import { formatPct } from "@/lib/utils";
 
 /** Everything a product page layout needs, computed once on the server. */
 export async function montarDados(slug: string) {
-  const produto = getProduto(slug);
+  const produto = await carregarProduto(slug);
   if (!produto) return null;
   const config = getConfig();
   const canais = getCanais();
