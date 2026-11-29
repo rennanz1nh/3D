@@ -7,8 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { cn, fmtData, formatDuracao, formatGramas, formatPct, formatUSD } from "@/lib/utils";
 import type { DadosProduto } from "./dados";
 
-/* Building blocks shared by the four product page layouts. Each block only renders data;
-   the layouts decide where they go. */
+/* Building blocks of the product page (src/components/produto/PaginaProduto.tsx). */
 
 export const LICENCA = { propria: "Modelo próprio", comercial: "Licença comercial", "nao-comercial": "NÃO pode vender", verificar: "Verificar licença" } as const;
 const RESULTADO = { ok: { label: "Ok", v: "good" }, ajustar: { label: "Ajustar", v: "warn" }, falha: { label: "Falha", v: "bad" } } as const;
@@ -33,26 +32,21 @@ export function Selos({ d }: { d: DadosProduto }) {
     <div className="flex flex-wrap items-center gap-2">
       <StatusBadge status={p.status} />
       <Badge variant={p.licenca.tipo === "nao-comercial" ? "bad" : p.licenca.tipo === "verificar" ? "warn" : "outline"}>{LICENCA[p.licenca.tipo]}</Badge>
-      {p.tags.map((t) => (
-        <Badge key={t} variant="muted">
-          #{t}
-        </Badge>
-      ))}
     </div>
   );
 }
 
-export function Acoes({ d, compacto }: { d: DadosProduto; compacto?: boolean }) {
+export function Acoes({ d }: { d: DadosProduto }) {
   return (
     <div className="flex shrink-0 flex-wrap gap-2">
       {d.produto.zipUrl && (
-        <Button asChild size={compacto ? "sm" : "default"}>
+        <Button asChild>
           <a href={d.produto.zipUrl} download>
             <Download /> Baixar arquivos (.zip)
           </a>
         </Button>
       )}
-      <Button asChild variant="outline" size={compacto ? "sm" : "default"}>
+      <Button asChild variant="outline">
         <Link href={`/calculadora?produto=${d.produto.slug}`}>
           <Calculator /> Calculadora
         </Link>
@@ -82,7 +76,7 @@ export function AvisoEstimado({ d }: { d: DadosProduto }) {
   );
 }
 
-export function Galeria({ d, colunas = 2, className }: { d: DadosProduto; colunas?: 1 | 2; className?: string }) {
+export function Galeria({ d }: { d: DadosProduto }) {
   const fotos = d.produto.fotos;
   if (!fotos.length)
     return (
@@ -91,9 +85,9 @@ export function Galeria({ d, colunas = 2, className }: { d: DadosProduto; coluna
       </Vazio>
     );
   return (
-    <div className={cn("grid gap-3", colunas === 2 ? "grid-cols-2" : "grid-cols-1", className)}>
+    <div className="grid grid-cols-2 gap-3">
       {fotos.map((f, i) => (
-        <a key={f} href={f} target="_blank" rel="noreferrer" className={cn("overflow-hidden rounded-xl border border-line bg-surface-2", colunas === 2 && i === 0 && fotos.length % 2 === 1 && "col-span-2")}>
+        <a key={f} href={f} target="_blank" rel="noreferrer" className={cn("overflow-hidden rounded-xl border border-line bg-surface-2", i === 0 && fotos.length % 2 === 1 && "col-span-2")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={f} alt={`${d.produto.nome} — foto ${i + 1}`} className="aspect-[4/3] h-full w-full object-contain p-3" />
         </a>
@@ -103,7 +97,7 @@ export function Galeria({ d, colunas = 2, className }: { d: DadosProduto; coluna
 }
 
 /** Download list: one row per file plus the zip button. */
-export function Arquivos({ d, mostrarZip = true, caminhoCompleto }: { d: DadosProduto; mostrarZip?: boolean; caminhoCompleto?: boolean }) {
+export function Arquivos({ d }: { d: DadosProduto }) {
   const lista = d.produto.arquivosDisco;
   return (
     <div className="flex flex-col gap-1.5">
@@ -112,7 +106,7 @@ export function Arquivos({ d, mostrarZip = true, caminhoCompleto }: { d: DadosPr
           <a key={a.caminho} href={a.url} download className="group flex items-center gap-2.5 rounded-lg border border-line px-3 py-2 transition-colors hover:border-flag hover:bg-surface-2">
             {a.tipo === "scad" ? <FileCode2 className="h-4 w-4 shrink-0 text-muted" /> : <FileBox className="h-4 w-4 shrink-0 text-accent" />}
             <span className="min-w-0 flex-1">
-              <span className="v2-mono block truncate text-[12px] font-semibold">{caminhoCompleto ? a.caminho : a.caminho.split("/").pop()}</span>
+              <span className="v2-mono block truncate text-[12px] font-semibold">{a.caminho.split("/").pop()}</span>
               <span className="block truncate text-[11.5px] text-muted">{a.descricao}</span>
             </span>
             <span className="v2-mono shrink-0 text-[11px] text-muted">{bytes(a.bytes)}</span>
@@ -127,7 +121,7 @@ export function Arquivos({ d, mostrarZip = true, caminhoCompleto }: { d: DadosPr
         )
       )}
       {!lista.length && <p className="text-[12.5px] text-muted">Nenhum arquivo ainda: coloque em catalogo/produtos/{d.produto.slug}/arquivos/.</p>}
-      {mostrarZip && d.produto.zipUrl && (
+      {d.produto.zipUrl && (
         <Button asChild className="mt-1.5">
           <a href={d.produto.zipUrl} download>
             <Download /> Baixar tudo (.zip)
@@ -181,30 +175,6 @@ export function AmsTabela({ d }: { d: DadosProduto }) {
         )}
       </TableBody>
     </Table>
-  );
-}
-
-/** Compact AMS list (no table), for narrow columns. */
-export function AmsLista({ d, grande }: { d: DadosProduto; grande?: boolean }) {
-  return (
-    <div className="flex flex-col gap-2">
-      {d.ams.map((a) => (
-        <div key={a.slot} className={cn("flex items-center gap-3 rounded-lg border border-line", grande ? "p-3.5" : "px-3 py-2")}>
-          <span className={cn("v2-mono flex shrink-0 items-center justify-center rounded-md bg-surface-2 font-bold", grande ? "h-9 w-9 text-[15px]" : "h-6 w-6 text-[12px]")}>{a.slot}</span>
-          <Swatch hex={a.filamentoInfo.hex} className={grande ? "h-8 w-8" : undefined} />
-          <span className="min-w-0 flex-1">
-            <span className={cn("block font-semibold", grande ? "text-[15px]" : "text-[13px]")}>
-              {a.filamentoInfo.material} {a.filamentoInfo.cor}
-            </span>
-            <span className="block truncate text-[11.5px] text-muted">
-              {a.parte} · {a.filamentoInfo.presetBambu ?? a.filamentoInfo.marca}
-            </span>
-          </span>
-          <span className="v2-mono shrink-0 text-[12.5px]">{formatGramas(a.gramas)}</span>
-        </div>
-      ))}
-      {d.imp.purgaG > 0 && <p className="px-1 text-[12px] text-muted">+ {formatGramas(d.imp.purgaG)} de purga / torre por mesa</p>}
-    </div>
   );
 }
 
@@ -278,23 +248,6 @@ export function PrecosTabela({ d }: { d: DadosProduto }) {
         ))}
       </TableBody>
     </Table>
-  );
-}
-
-/** Short price list (channel → suggested price), for side columns. */
-export function PrecosLista({ d }: { d: DadosProduto }) {
-  return (
-    <div>
-      {d.precos.map(({ canal, sugerido, venda }) => (
-        <div key={canal.id} className="flex items-baseline justify-between gap-3 border-b border-line py-2 last:border-0">
-          <span className="min-w-0 truncate text-[12.5px] text-muted">{canal.nome}</span>
-          <span className="shrink-0 text-right">
-            <span className="text-[14px] font-bold text-accent">{sugerido ? formatUSD(sugerido) : "—"}</span>
-            {venda && <span className="v2-mono ml-2 text-[11px] text-muted">lucro {formatUSD(venda.lucro)}</span>}
-          </span>
-        </div>
-      ))}
-    </div>
   );
 }
 
