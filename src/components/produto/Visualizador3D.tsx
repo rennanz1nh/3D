@@ -87,7 +87,7 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
         renderer.domElement.style.touchAction = "none";
         // Overlay for the ruler labels (HTML, always crisp)
         const rotulos = new CSS2DRenderer();
-        rotulos.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none";
+        rotulos.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden";
         el.appendChild(rotulos.domElement);
 
         const cena = new THREE.Scene();

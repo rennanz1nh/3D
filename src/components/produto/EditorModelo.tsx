@@ -155,7 +155,7 @@ export function EditorModelo({
         renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:none";
         el.appendChild(renderer.domElement);
         const rotulos = new CSS2DRenderer();
-        rotulos.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none";
+        rotulos.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden";
         el.appendChild(rotulos.domElement);
 
         const scene = new THREE.Scene();
