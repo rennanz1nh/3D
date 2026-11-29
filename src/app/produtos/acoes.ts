@@ -100,6 +100,6 @@ export async function pedirIA(texto: string, ctx: ContextoIA): Promise<RespostaI
     const msg = (e as Error).message ?? "";
     console.error("pedirIA falhou:", (e as Error).name, msg.slice(0, 500));
     if (/auth|oidc|api key|401|403/i.test(msg)) return { ok: false, erro: "A IA não está liberada neste ambiente (AI Gateway da Vercel). No site publicado ela funciona." };
-    return { ok: false, erro: "A IA não respondeu agora. Tente de novo." };
+    return { ok: false, erro: `A IA não respondeu agora (${(e as Error).name}: ${msg.slice(0, 140)}). Tente de novo.` };
   }
 }
