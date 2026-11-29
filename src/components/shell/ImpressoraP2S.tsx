@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils";
 
-/** Bambu Lab P1S Combo drawn in SVG: enclosed printer with the AMS on top.
+/** Bambu Lab P2S Combo drawn in SVG: enclosed printer with the AMS 2 Pro on top and the 5" screen.
  *  The spools use the colours loaded in our AMS (passed in, slot order). */
-export function ImpressoraP1S({ cores = ["#1A1A1A", "#F4F4F0", "#F4C430", "#C8102E"], className }: { cores?: string[]; className?: string }) {
+export function ImpressoraP2S({ cores = ["#1A1A1A", "#F4F4F0", "#F4C430", "#C8102E"], className }: { cores?: string[]; className?: string }) {
   const slots = [0, 1, 2, 3].map((i) => cores[i] ?? "#6B7280");
   return (
-    <svg viewBox="0 0 64 64" className={cn("shrink-0", className)} role="img" aria-label="Bambu Lab P1S Combo">
+    <svg viewBox="0 0 64 64" className={cn("shrink-0", className)} role="img" aria-label="Bambu Lab P2S Combo">
       {/* AMS */}
       <rect x="11" y="3" width="42" height="16" rx="2.5" fill="#2B2B2B" />
       <rect x="13" y="5" width="38" height="10" rx="1.5" fill="#9CA3AF" opacity=".35" />

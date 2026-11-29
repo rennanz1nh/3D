@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronRight, Menu, Moon, PanelLeft, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ImpressoraP1S } from "./ImpressoraP1S";
+import { ImpressoraP2S } from "./ImpressoraP2S";
 import { Logo, LogoMark } from "./logo";
 import { SECTIONS, TABS, itemActive, type NavItem } from "./nav";
 import { RAIL_KEY, THEME_KEY, usePref, writePref } from "./prefs";
@@ -80,12 +80,12 @@ export function AppShell({ children, printer, amsCores }: { children: React.Reac
 
         <div className={cn("flex shrink-0 items-center gap-2.5 border-t border-line p-3", rail && "justify-center")}>
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface">
-            <ImpressoraP1S cores={amsCores} className="h-9 w-9" />
+            <ImpressoraP2S cores={amsCores} className="h-9 w-9" />
           </span>
           {!rail && (
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[13px] font-bold">{printer}</span>
-              <span className="v2-mono block truncate text-[10.5px] text-muted">bico 0.4 · AMS 4 slots</span>
+              <span className="v2-mono block truncate text-[10.5px] text-muted">bico 0.4 aço · AMS 2 Pro</span>
             </span>
           )}
         </div>

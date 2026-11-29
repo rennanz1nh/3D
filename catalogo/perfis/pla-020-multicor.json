@@ -2,10 +2,10 @@
   "id": "pla-020-multicor",
   "nome": "PLA 0.20 — Multicor (AMS)",
   "usoIdeal": "Placas e logos com 2–4 cores trocando por camada.",
-  "presetBase": "0.20mm Standard (preset de sistema da P1S no Bambu Studio)",
-  "impressora": "Bambu Lab P1S",
+  "presetBase": "0.20mm Standard (preset de sistema da P2S no Bambu Studio)",
+  "impressora": "Bambu Lab P2S",
   "bico": 0.4,
-  "placa": "Textured PEI",
+  "placa": "Textured PEI (vem com a P2S)",
   "alturaCamada": 0.2,
   "primeiraCamada": 0.2,
   "paredes": 3,
@@ -16,6 +16,10 @@
   "suportes": "nenhum",
   "brim": "auto",
   "velocidade": "Padrão do preset",
-  "ajustes": { "torre de purga": "ligada", "purgar no preenchimento": true, "multiplicador de purga": 1.0 },
+  "ajustes": {
+    "torre de purga": "ligada",
+    "purgar no preenchimento": true,
+    "multiplicador de purga": 1.0
+  },
   "notas": "Desenhe as cores por altura (base de uma cor, relevo de outra) para trocar poucas vezes e gastar menos filamento na purga."
 }

@@ -1,6 +1,6 @@
 # Prophecy Studios — estúdio de impressão 3D
 
-Catálogo dos nossos produtos impressos na **Bambu Lab P1S Combo (AMS)**. Para cada produto ficam guardados os arquivos, o perfil de impressão exato, as cores de cada slot do AMS, o custo real e o preço em cada canal de venda. O objetivo é que tudo que deu certo uma vez possa ser repetido igual.
+Catálogo dos nossos produtos impressos na **Bambu Lab P2S Combo (AMS 2 Pro)**. Para cada produto ficam guardados os arquivos, o perfil de impressão exato, as cores de cada slot do AMS, o custo real e o preço em cada canal de venda. O objetivo é que tudo que deu certo uma vez possa ser repetido igual.
 
 O estúdio vende **nos EUA**: todos os valores estão em **dólar (US$)**, as taxas são das plataformas americanas e a energia usa a tarifa média da Flórida. A interface do site continua em português.
 
@@ -10,7 +10,7 @@ O site tem o mesmo visual do painel Cosmetic Marketplace: tema claro/escuro, men
 |---|---|
 | `/` Dashboard | Resumo, produtos, primeiros passos, filamentos do AMS |
 | `/produtos` | Catálogo agrupado por status (ideia → protótipo → testado → à venda) |
-| `/produtos/<slug>` | **Modelo 3D interativo** (lê os .stl, mostra nas cores do AMS sobre a mesa da P1S), **análise do arquivo** (malha fechada, cabe na mesa, apoio, balanços) e **dicas de impressão**; números do produto, cores no AMS, perfil, custos, preço por canal, downloads e histórico |
+| `/produtos/<slug>` | **Modelo 3D interativo** (lê os .stl, mostra nas cores do AMS sobre a mesa da P2S), **análise do arquivo** (malha fechada, cabe na mesa, apoio, balanços) e **dicas de impressão**; números do produto, cores no AMS, perfil, custos, preço por canal, downloads e histórico |
 | `/filamentos` | Rolos com a cor, preço/kg, estoque, temperaturas e preset do Bambu Studio; botões **Cadastrar filamento** e **Editar** geram o arquivo do rolo |
 | `/perfis` | Nossos perfis de processo e quais produtos usam cada um |
 | `/calculadora` | Calculadora de custo e preço (direto/Zelle, cartão, Etsy, eBay, TikTok Shop, Amazon Handmade) |
@@ -50,6 +50,7 @@ catalogo/
     produto.json         ficha do produto (veja o modelo abaixo)
     arquivos/            .3mf, .stl, .scad …
     fotos/               imagens (aparecem no site em ordem alfabética)
+docs/impressora-p2s.md   ficha técnica da P2S e como usamos (com fontes)
 marca/                   logo oficial recortada em várias versões (veja marca/README.md)
 scripts/                 geradores e ferramentas (placa QR, chaveiro, importar 3MF)
 pedidos/                 saída dos geradores com dados de cliente (fora do git)
@@ -141,7 +142,7 @@ O **preço sugerido** é o menor preço em que sobra a margem alvo depois das ta
 
 - [ ] `catalogo/filamentos/*.json`: preço que você pagou em cada rolo (padrão $20/kg) e o estoque.
 - [ ] `catalogo/config.json`:
-  - valor pago na P1S (padrão $549);
+  - valor pago na P2S (padrão $649, preço do Combo na loja da Bambu em 11/2026);
   - tarifa da sua conta de luz (FPL, Duke, OUC…; padrão $0.16/kWh);
   - quanto vale sua hora (padrão $20).
 - [ ] Depois da primeira impressão de cada produto: `importar-3mf` + uma linha em `impressoes`.

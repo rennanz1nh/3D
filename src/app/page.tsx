@@ -11,8 +11,8 @@ import { formatNum, formatUSD } from "@/lib/utils";
 
 const PASSOS = [
   { feito: true, titulo: "Catálogo e calculadora no ar", texto: "Este site: cada produto com arquivos, perfil e custo." },
-  { feito: false, titulo: "Montar e calibrar a P1S", texto: "Siga o guia de primeira configuração da Bambu e rode a calibração completa." },
-  { feito: false, titulo: "Atualizar preços", texto: "Valor pago na P1S e em cada rolo, e a tarifa da sua conta de luz (catalogo/)." },
+  { feito: false, titulo: "Montar e calibrar a P2S", texto: "Siga o guia de primeira configuração da Bambu e rode a calibração completa (nivelamento, vibração e fluxo)." },
+  { feito: false, titulo: "Atualizar preços", texto: "Valor pago na P2S e em cada rolo, e a tarifa da sua conta de luz (catalogo/)." },
   { feito: false, titulo: "Imprimir os dois protótipos", texto: "Chaveiro e placa QR. Anote tempo e gramas reais no histórico do produto." },
   { feito: false, titulo: "Fotos e primeiro anúncio", texto: "Com o custo real, defina o preço por canal e publique (Etsy é um bom começo)." },
 ];

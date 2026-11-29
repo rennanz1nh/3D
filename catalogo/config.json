@@ -1,13 +1,17 @@
 {
   "impressora": {
-    "nome": "Bambu Lab P1S Combo",
-    "valor": 549,
+    "nome": "Bambu Lab P2S Combo",
+    "valor": 649,
     "vidaUtilHoras": 6000,
     "manutencaoPorHora": 0.04,
-    "consumoMedioW": 130
+    "consumoMedioW": 200
   },
-  "energia": { "tarifaKwh": 0.16 },
-  "maoDeObra": { "valorHora": 20 },
+  "energia": {
+    "tarifaKwh": 0.16
+  },
+  "maoDeObra": {
+    "valorHora": 20
+  },
   "falhaPct": 0.1,
   "impostoPct": 0,
   "margemAlvoPct": 0.4,

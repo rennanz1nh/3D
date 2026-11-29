@@ -1,7 +1,8 @@
 /* Printability checks on a triangle mesh (STL), done in the browser after the file loads.
    Input: flat array of triangle vertices (9 numbers per triangle, mm, Z up — as in STL). */
 
-export const MESA_P1S = { x: 256, y: 256, z: 256 } as const;
+/** Bambu Lab P2S build volume (mm). */
+export const MESA_P2S = { x: 256, y: 256, z: 256 } as const;
 
 export type AnaliseMalha = {
   triangulos: number;
@@ -165,7 +166,7 @@ export function checagens(a: AnaliseMalha): Checagem[] {
   const base = Math.max(1, sx * sy);
   const contatoPct = a.contatoMesaMm2 / base;
   const balancoPct = a.balancoMm2 / Math.max(1, a.areaMm2);
-  const cabe = sx <= MESA_P1S.x && sy <= MESA_P1S.y && sz <= MESA_P1S.z;
+  const cabe = sx <= MESA_P2S.x && sy <= MESA_P2S.y && sz <= MESA_P2S.z;
   return [
     a.bordasAbertas === 0
       ? { titulo: "Malha fechada", detalhe: "Sem buracos na superfície.", nivel: "ok" }
@@ -177,7 +178,7 @@ export function checagens(a: AnaliseMalha): Checagem[] {
       ? { titulo: "Faces invertidas", detalhe: "As faces apontam para dentro. Conserte o modelo no Bambu Studio.", nivel: "erro" }
       : { titulo: "Faces na direção certa", detalhe: "Normais apontam para fora.", nivel: "ok" },
     cabe
-      ? { titulo: "Cabe na mesa da P1S", detalhe: `${mm(sx)} × ${mm(sy)} × ${mm(sz)} mm (mesa 256 × 256 × 256).`, nivel: "ok" }
+      ? { titulo: "Cabe na mesa da P2S", detalhe: `${mm(sx)} × ${mm(sy)} × ${mm(sz)} mm (mesa 256 × 256 × 256).`, nivel: "ok" }
       : { titulo: "Não cabe na mesa", detalhe: `${mm(sx)} × ${mm(sy)} × ${mm(sz)} mm passa de 256 mm. Diminua a escala ou divida a peça.`, nivel: "erro" },
     contatoPct >= 0.3
       ? { titulo: "Boa base na mesa", detalhe: `${mm(a.contatoMesaMm2)} mm² encostados na mesa (${Math.round(contatoPct * 100)}% da base).`, nivel: "ok" }

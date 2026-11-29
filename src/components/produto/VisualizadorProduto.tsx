@@ -82,7 +82,7 @@ export function VisualizadorProduto({ nome, fotos, pecas, contexto }: { nome: st
           <CardHeader className="flex-row items-start justify-between gap-3">
             <div>
               <CardTitle>Análise do arquivo</CardTitle>
-              <CardDescription>Li os .stl do produto e conferi se estão prontos para a P1S.</CardDescription>
+              <CardDescription>Li os .stl do produto e conferi se estão prontos para a P2S.</CardDescription>
             </div>
             {res ? (
               problemas.some((c) => c.nivel === "erro") ? (

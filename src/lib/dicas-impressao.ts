@@ -1,6 +1,6 @@
 import type { AnaliseMalha } from "./analise-malha";
 
-/* Step-by-step tips to set up the P1S for one product, from the mesh analysis plus the
+/* Step-by-step tips to set up the P2S for one product, from the mesh analysis plus the
    product's profile and AMS slots. */
 
 export type ContextoDicas = {
@@ -43,11 +43,19 @@ export function gerarDicas(a: AnaliseMalha, c: ContextoDicas): { antes: Dica[]; 
       ? [
           {
             titulo: "Calibre o filamento uma vez",
-            texto: `Filamento de outra marca: na P1S rode Calibração → Dinâmica de fluxo para cada rolo e salve no slot do AMS. Bico em ${c.slots.find((s) => s.temperaturaBico)?.temperaturaBico ?? 215} °C.`,
+            texto: `Filamento de outra marca: na P2S rode Calibração → Dinâmica de fluxo para cada rolo e salve no slot do AMS. Bico em ${c.slots.find((s) => s.temperaturaBico)?.temperaturaBico ?? 215} °C.`,
           },
         ]
       : []),
-    ...(soPLA ? [{ titulo: "PLA com a P1S fechada", texto: "Para PLA, deixe a tampa de vidro de cima aberta (ou a porta entreaberta). Fechada, a câmara esquenta e o PLA pode entupir o bico." }] : []),
+    ...(soPLA
+      ? [
+          {
+            titulo: "PLA na P2S fechada",
+            texto:
+              "A P2S não aquece a câmara: ela troca o ar sozinha (circulação interna/externa) e liga o ventilador com PLA, então pode imprimir com a porta fechada. Se aparecer entupimento ou a peça amolecer, abra a porta ou a tampa de cima.",
+          },
+        ]
+      : []),
   ];
 
   const fatiar: Dica[] = [
@@ -75,7 +83,7 @@ export function gerarDicas(a: AnaliseMalha, c: ContextoDicas): { antes: Dica[]; 
         ]
       : []),
     ...(relevoFino ? [{ titulo: "Acabamento do relevo", texto: "O relevo de cima é fino. Ative Passar a ferro (Ironing) só nas superfícies do topo para ficar liso; se as letras tiverem traço fino, use camada 0.12 mm." }] : []),
-    { titulo: "Antes de enviar", texto: "Confira a pré-visualização camada por camada (barra lateral) e deixe marcados “Nivelamento da mesa” e “Calibração de fluxo” na primeira vez com cada filamento." },
+    { titulo: "Antes de enviar", texto: "Escolha a impressora “Bambu Lab P2S 0.4 nozzle” no Bambu Studio, confira a pré-visualização camada por camada e deixe marcados “Nivelamento da mesa” e “Calibração de fluxo” na primeira vez com cada filamento." },
   ];
 
   const depois: Dica[] = [

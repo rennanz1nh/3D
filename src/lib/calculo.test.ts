@@ -3,7 +3,7 @@ import { arredondar, calcularCusto, faixaDoPreco, precoSugerido, simularVenda } 
 import type { Canal } from "./schema";
 
 const params = {
-  impressora: { nome: "P1S", valor: 6000, vidaUtilHoras: 6000, manutencaoPorHora: 0, consumoMedioW: 100 },
+  impressora: { nome: "P2S", valor: 6000, vidaUtilHoras: 6000, manutencaoPorHora: 0, consumoMedioW: 100 },
   energia: { tarifaKwh: 1 },
   maoDeObra: { valorHora: 30 },
   falhaPct: 0.1,

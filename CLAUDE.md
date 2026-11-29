@@ -2,6 +2,7 @@
 
 - Idioma do projeto, da UI e dos commits: **português do Brasil**.
 - O estúdio vende **nos EUA**: valores em **US$** (`formatUSD`, números em formato en-US, datas MM/DD/AAAA, preços terminando em .99), canais americanos (Etsy, eBay, TikTok Shop, Amazon Handmade, Stripe/Square, direto/Zelle), energia com tarifa da Flórida. Sales tax é do cliente.
+- Impressora: **Bambu Lab P2S Combo** (AMS 2 Pro, bico 0,4 aço endurecido, mesa 256³ mm, bico até 300 °C, mesa até 110 °C, câmara não aquecida). Ficha completa com fontes em `docs/impressora-p2s.md`; confira lá antes de sugerir configurações.
 - Next.js **16** (App Router, Turbopack), React 19, Tailwind 4. Antes de usar uma API do Next, confira a doc em `node_modules/next/dist/docs/` (`params` é `Promise`, etc.).
 - O site é 100% estático: lê `catalogo/` em build (`src/lib/catalogo.ts`, validado pelos schemas zod de `src/lib/schema.ts`). Não há banco de dados.
 - Toda conta de custo/preço fica em `src/lib/calculo.ts` (funções puras, com testes). A calculadora e as páginas de produto usam as mesmas funções.

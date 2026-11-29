@@ -14,7 +14,7 @@ import { Carretel } from "./Carretel";
 
 type Material = (typeof MATERIAIS)[number];
 
-/** Typical P1S temperatures (nozzle / bed °C) to prefill the form. */
+/** Typical temperatures on the P2S (nozzle max 300 °C, bed max 110 °C) to prefill the form. */
 const TEMPERATURAS: Record<Material, [number, number]> = {
   PLA: [220, 55],
   "PLA+": [220, 55],

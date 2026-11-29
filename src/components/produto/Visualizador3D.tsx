@@ -21,7 +21,7 @@ const corDoTema = (v: string, padrao: string) => {
   return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || padrao;
 };
 
-/** Interactive 3D view of the product's STL parts (each in its AMS colour) on the P1S bed. */
+/** Interactive 3D view of the product's STL parts (each in its AMS colour) on the P2S bed. */
 export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[]; onAnalise?: (r: ResultadoAnalise) => void; className?: string }) {
   const caixa = useRef<HTMLDivElement>(null);
   const ctl = useRef<Controles | null>(null);
@@ -107,7 +107,7 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
         const [sx, sy, sz] = [bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z];
         const maior = Math.max(sx, sy, sz, 10);
 
-        // P1S bed: 256 × 256 mm with a 10 mm grid
+        // P2S bed: 256 × 256 mm with a 10 mm grid
         const placa = new THREE.Group();
         const plano = new THREE.Mesh(new THREE.PlaneGeometry(256, 256), new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.9 }));
         plano.position.z = -0.05;

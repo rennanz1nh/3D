@@ -15,8 +15,8 @@ const sliceInfo = `<?xml version="1.0" encoding="UTF-8"?>
 </config>`;
 
 const settings = {
-  printer_settings_id: "Bambu Lab P1S 0.4 nozzle",
-  print_settings_id: "0.20mm Standard @BBL X1C",
+  printer_settings_id: "Bambu Lab P2S 0.4 nozzle",
+  print_settings_id: "0.20mm Standard @BBL P2S",
   layer_height: "0.2",
   wall_loops: "3",
   top_shell_layers: "5",
@@ -52,7 +52,7 @@ describe("leitura de 3MF do Bambu Studio", () => {
 
   it("resume a configuração de impressão", () => {
     const c = lerBambu3mf(zip).config;
-    expect(c).toMatchObject({ processo: "0.20mm Standard @BBL X1C", paredes: "3", preenchimento: "15%", suportes: "nenhum", torrePurga: "ligada", bico: "0.4" });
+    expect(c).toMatchObject({ processo: "0.20mm Standard @BBL P2S", paredes: "3", preenchimento: "15%", suportes: "nenhum", torrePurga: "ligada", bico: "0.4" });
   });
 
   it("avisa quando o arquivo não foi fatiado", () => {

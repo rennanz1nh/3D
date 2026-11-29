@@ -2,10 +2,10 @@
   "id": "pla-012-detalhe",
   "nome": "PLA 0.12 — Detalhe",
   "usoIdeal": "Textos pequenos, miniaturas, topos de bolo e chaveiros com letra fina.",
-  "presetBase": "0.12mm Fine (preset de sistema da P1S no Bambu Studio)",
-  "impressora": "Bambu Lab P1S",
+  "presetBase": "0.12mm Fine (preset de sistema da P2S no Bambu Studio)",
+  "impressora": "Bambu Lab P2S",
   "bico": 0.4,
-  "placa": "Textured PEI",
+  "placa": "Textured PEI (vem com a P2S)",
   "alturaCamada": 0.12,
   "primeiraCamada": 0.2,
   "paredes": 3,
@@ -16,6 +16,8 @@
   "suportes": "nenhum",
   "brim": "auto",
   "velocidade": "Padrão do preset",
-  "ajustes": { "ironing": "topo (só superfícies de cima)" },
+  "ajustes": {
+    "ironing": "topo (só superfícies de cima)"
+  },
   "notas": "Mais lento, mas o acabamento compensa em peças pequenas que o cliente olha de perto."
 }
