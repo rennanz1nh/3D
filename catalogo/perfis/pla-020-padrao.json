@@ -1,0 +1,20 @@
+{
+  "id": "pla-020-padrao",
+  "nome": "PLA 0.20 — Padrão",
+  "usoIdeal": "Peças do dia a dia: organizadores, suportes, placas e chaveiros grandes.",
+  "presetBase": "0.20mm Standard (preset de sistema da P1S no Bambu Studio)",
+  "impressora": "Bambu Lab P1S",
+  "bico": 0.4,
+  "placa": "Textured PEI",
+  "alturaCamada": 0.2,
+  "primeiraCamada": 0.2,
+  "paredes": 3,
+  "camadasTopo": 5,
+  "camadasBase": 3,
+  "preenchimentoPct": 15,
+  "padraoPreenchimento": "Gyroid",
+  "suportes": "nenhum",
+  "brim": "auto",
+  "velocidade": "Padrão do preset",
+  "notas": "Ponto de partida. Quando mudar algo e der certo, registre aqui para repetir sempre igual."
+}

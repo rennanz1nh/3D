@@ -1,0 +1,53 @@
+[
+  {
+    "id": "venda-direta",
+    "nome": "Venda direta (Pix)",
+    "faixas": [{ "ate": null, "pct": 0, "fixo": 0 }],
+    "notas": "WhatsApp, Instagram, feiras e encomendas pagas por Pix. Sem taxa."
+  },
+  {
+    "id": "link-pagamento",
+    "nome": "Cartão / link de pagamento",
+    "faixas": [{ "ate": null, "pct": 0.045, "fixo": 0 }],
+    "notas": "Valor de referência para maquininha ou link (crédito à vista). Troque pela taxa do seu provedor."
+  },
+  {
+    "id": "shopee",
+    "nome": "Shopee",
+    "faixas": [
+      { "ate": 79.99, "pct": 0.2, "fixo": 4.5 },
+      { "ate": 99.99, "pct": 0.14, "fixo": 16 },
+      { "ate": 199.99, "pct": 0.14, "fixo": 20 },
+      { "ate": null, "pct": 0.14, "fixo": 26 }
+    ],
+    "notas": "Tabela por faixa de preço (comissão + taxa fixa por item). Vendedor CPF com mais de 450 pedidos em 90 dias paga R$ 3 a mais por item. Fontes de terceiros divergem: confira na Central do Vendedor antes de precificar.",
+    "fonte": "https://ecommercenapratica.com/blog/taxa-shopee/",
+    "conferidoEm": "2026-11-29"
+  },
+  {
+    "id": "ml-classico",
+    "nome": "Mercado Livre Clássico",
+    "faixas": [
+      { "ate": 18.99, "pct": 0.12, "fixo": 6.25 },
+      { "ate": 48.99, "pct": 0.12, "fixo": 6.65 },
+      { "ate": 78.99, "pct": 0.12, "fixo": 7.75 },
+      { "ate": null, "pct": 0.12, "fixo": 0 }
+    ],
+    "notas": "Comissão varia por categoria (≈10–14%). Abaixo de R$ 79 há um custo por unidade: os valores aqui são os do envio próprio/Flex; nas outras formas de envio ele varia por peso e tamanho. Use o simulador de custos do ML para confirmar.",
+    "fonte": "https://blog.bling.com.br/taxas-mercado-livre/",
+    "conferidoEm": "2026-11-29"
+  },
+  {
+    "id": "ml-premium",
+    "nome": "Mercado Livre Premium",
+    "faixas": [
+      { "ate": 18.99, "pct": 0.17, "fixo": 6.25 },
+      { "ate": 48.99, "pct": 0.17, "fixo": 6.65 },
+      { "ate": 78.99, "pct": 0.17, "fixo": 7.75 },
+      { "ate": null, "pct": 0.17, "fixo": 0 }
+    ],
+    "notas": "Premium ≈15–19% conforme a categoria, com parcelamento sem juros para o comprador. Mesmo custo por unidade do Clássico abaixo de R$ 79.",
+    "fonte": "https://blog.bling.com.br/taxas-mercado-livre/",
+    "conferidoEm": "2026-11-29"
+  }
+]

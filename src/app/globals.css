@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+/* Prophecy Studio — same token set as the Cosmetic Marketplace "Admin V2" theme
+   (warm paper on light, black + gold on dark). The theme is set on <html data-theme>. */
+:root,
+html[data-theme="light"] {
+  --v2-bg: #F7F5F1;
+  --v2-side: #F2EFE8;
+  --v2-bar: #FFFFFF;
+  --v2-surface: #FFFFFF;
+  --v2-surface-2: #F3F1EC;
+  --v2-border: #E5E2DA;
+  --v2-text: #141414;
+  --v2-muted: #5F5A52;
+  --v2-accent: #8A6512;
+  --v2-flag: #EAB308;
+  --v2-pill: #F3E3A8;
+  --v2-active: #FFFFFF;
+  --v2-primary: #141414;
+  --v2-primary-fg: #FFFFFF;
+  --v2-good: #067647;
+  --v2-good-bg: #DCFAE6;
+  --v2-warn: #B54708;
+  --v2-warn-bg: #FEF0C7;
+  --v2-bad: #B42318;
+  --v2-bad-bg: #FCE7E4;
+  --v2-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --v2-bg: #050505;
+  --v2-side: #0A0A0A;
+  --v2-bar: #0A0A0A;
+  --v2-surface: #0D0D0D;
+  --v2-surface-2: #161616;
+  --v2-border: #242424;
+  --v2-text: #F5F2EA;
+  --v2-muted: #9A958B;
+  --v2-accent: #D4A64A;
+  --v2-flag: #D4A64A;
+  --v2-pill: #2A2210;
+  --v2-active: #17140D;
+  --v2-primary: #D4A64A;
+  --v2-primary-fg: #0A0A0A;
+  --v2-good: #75E0A7;
+  --v2-good-bg: #0B2A1A;
+  --v2-warn: #FEC84B;
+  --v2-warn-bg: #2B1E06;
+  --v2-bad: #F47A7A;
+  --v2-bad-bg: #2C1212;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--v2-bg);
+  --color-side: var(--v2-side);
+  --color-bar: var(--v2-bar);
+  --color-surface: var(--v2-surface);
+  --color-surface-2: var(--v2-surface-2);
+  --color-line: var(--v2-border);
+  --color-ink: var(--v2-text);
+  --color-muted: var(--v2-muted);
+  --color-accent: var(--v2-accent);
+  --color-flag: var(--v2-flag);
+  --color-pill: var(--v2-pill);
+  --color-active: var(--v2-active);
+  --color-primary: var(--v2-primary);
+  --color-primary-fg: var(--v2-primary-fg);
+  --color-good: var(--v2-good);
+  --color-good-bg: var(--v2-good-bg);
+  --color-warn: var(--v2-warn);
+  --color-warn-bg: var(--v2-warn-bg);
+  --color-bad: var(--v2-bad);
+  --color-bad-bg: var(--v2-bad-bg);
+  --font-sans: var(--font-display), Arial, Helvetica, sans-serif;
+  --font-mono: var(--v2-mono);
+  --radius-lg: 0.5rem;
+  --radius-md: calc(0.5rem - 2px);
+  --radius-sm: calc(0.5rem - 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--v2-border);
+  }
+  body {
+    background: var(--v2-bg);
+    color: var(--v2-text);
+    font-family: var(--font-display), Arial, Helvetica, sans-serif;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    opacity: 0.4;
+  }
+}
+
+.v2-mono {
+  font-family: var(--v2-mono);
+}
+.v2-noscrollbar {
+  scrollbar-width: none;
+}
+.v2-noscrollbar::-webkit-scrollbar {
+  display: none;
+}

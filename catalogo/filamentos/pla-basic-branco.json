@@ -1,0 +1,16 @@
+{
+  "id": "pla-basic-branco",
+  "marca": "Bambu Lab",
+  "linha": "PLA Basic",
+  "material": "PLA",
+  "cor": "Branco",
+  "hex": "#F4F4F0",
+  "precoKg": 140,
+  "pesoRoloG": 1000,
+  "estoqueG": 1000,
+  "temperaturaBico": 220,
+  "temperaturaMesa": 55,
+  "amsCompativel": true,
+  "presetBambu": "Bambu PLA Basic",
+  "notas": "Preço de referência: troque pelo valor que você pagou no rolo."
+}

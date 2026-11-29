@@ -1,0 +1,10 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.env*
+.DS_Store
+Thumbs.db
+public/catalogo
+pedidos/

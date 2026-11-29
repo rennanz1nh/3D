@@ -1,0 +1,15 @@
+{
+  "id": "pla-basic-amarelo",
+  "marca": "Bambu Lab",
+  "linha": "PLA Basic",
+  "material": "PLA",
+  "cor": "Amarelo",
+  "hex": "#F4C430",
+  "precoKg": 140,
+  "pesoRoloG": 1000,
+  "estoqueG": 1000,
+  "temperaturaBico": 220,
+  "temperaturaMesa": 55,
+  "amsCompativel": true,
+  "presetBambu": "Bambu PLA Basic"
+}

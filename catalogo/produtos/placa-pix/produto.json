@@ -1,0 +1,43 @@
+{
+  "slug": "placa-pix",
+  "nome": "Placa Pix personalizada",
+  "categoria": "Comércio",
+  "status": "prototipo",
+  "resumo": "Placa de balcão “Pague com Pix” com o QR Code oficial do Pix do cliente, nome da loja e chave. Duas cores no AMS.",
+  "tags": ["personalizado", "multicor", "b2b", "pix"],
+  "licenca": { "tipo": "propria", "notas": "Modelo paramétrico criado pela Prophecy Studio." },
+  "dimensoesMm": { "x": 100, "y": 140, "z": 3.2 },
+  "arquivos": [
+    { "caminho": "arquivos/placa-pix.scad", "tipo": "scad", "descricao": "Modelo paramétrico (OpenSCAD). Use o script para gerar." },
+    { "caminho": "arquivos/qr-dados.scad", "tipo": "scad", "descricao": "Dados do QR de exemplo (gerado pelo script)" },
+    { "caminho": "arquivos/exemplo/base.stl", "tipo": "stl", "descricao": "Exemplo — base (branco)" },
+    { "caminho": "arquivos/exemplo/detalhes.stl", "tipo": "stl", "descricao": "Exemplo — QR, textos e moldura (preto)" }
+  ],
+  "personalizacao": [
+    { "campo": "Chave Pix", "descricao": "CPF, CNPJ, celular, e-mail ou chave aleatória", "exemplo": "loja@exemplo.com" },
+    { "campo": "Nome do recebedor", "descricao": "Como está no banco (até 25 letras)", "exemplo": "Maria Silva" },
+    { "campo": "Cidade", "descricao": "Cidade do recebedor (até 15 letras)", "exemplo": "Sao Paulo" },
+    { "campo": "Nome exibido", "descricao": "O que aparece grande embaixo do QR", "exemplo": "Doceria da Maria" }
+  ],
+  "impressao": {
+    "perfil": "pla-020-multicor",
+    "placa": "Textured PEI",
+    "orientacao": "Deitada, face com QR para cima",
+    "unidadesPorMesa": 1,
+    "tempoMin": 85,
+    "ams": [
+      { "slot": 2, "filamento": "pla-basic-branco", "parte": "Base", "gramas": 30 },
+      { "slot": 1, "filamento": "pla-basic-preto", "parte": "QR, textos e moldura", "gramas": 4.5 }
+    ],
+    "purgaG": 4,
+    "origem": "estimado"
+  },
+  "venda": {
+    "maoDeObraMin": 15,
+    "embalagem": 3,
+    "extras": [{ "item": "Fita dupla face / pé de apoio", "valor": 1.5 }],
+    "precos": {}
+  },
+  "impressoes": [],
+  "notas": "Só há UMA troca de cor por placa (o relevo preto fica todo acima da base branca), então a purga é pequena. Sempre teste o QR com o app do banco na tela (fotos/1-frente.png do pedido) antes de imprimir. Peso e tempo são estimativas a partir do volume: troque pelos números do Bambu Studio na primeira impressão."
+}

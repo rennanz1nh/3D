@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PageHeader } from "@/components/shell/PageHeader";
+import { Calculadora, type ProdutoResumo } from "@/components/calculadora/Calculadora";
+import { getCanais, getConfig, getFilamentos, getProdutos } from "@/lib/catalogo";
+import { custoInputDoProduto } from "@/lib/calculo";
+
+export const metadata: Metadata = { title: "Calculadora" };
+
+export default function CalculadoraPage() {
+  const config = getConfig();
+  const filamentos = getFilamentos();
+  const produtos: ProdutoResumo[] = getProdutos().map((p) => ({
+    slug: p.slug,
+    nome: p.nome,
+    ams: p.impressao.ams.map((a) => ({ filamento: a.filamento, gramas: a.gramas })),
+    input: custoInputDoProduto(p, filamentos, config),
+  }));
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Vendas"
+        title="Calculadora de preço"
+        description="Custo real por unidade (filamento, purga do AMS, energia, desgaste, falhas, mão de obra) e o preço para ter lucro em cada canal. Os valores ficam salvos neste navegador."
+      />
+      <Suspense>
+        <Calculadora config={config} canais={getCanais()} filamentos={filamentos} produtos={produtos} />
+      </Suspense>
+    </div>
+  );
+}
