@@ -53,13 +53,13 @@
     "ams": [
       {
         "slot": 1,
-        "filamento": "pla-basic-preto",
+        "filamento": "pla-insignia-matte-preto",
         "parte": "Base",
         "gramas": 40
       },
       {
         "slot": 2,
-        "filamento": "pla-basic-branco",
+        "filamento": "pla-insignia-matte-branco",
         "parte": "Nome",
         "gramas": 3.6
       }

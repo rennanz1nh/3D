@@ -143,17 +143,17 @@ function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filament
           notas: inicial.notas ?? "",
         }
       : {
-          marca: "Bambu Lab",
-          linha: "PLA Basic",
+          marca: "Insignia",
+          linha: "Matte PLA",
           material: "PLA" as Material,
           cor: "Preto",
-          hex: "#1A1A1A",
-          precoKg: "20",
+          hex: "#1E1E1E",
+          precoKg: "10.99",
           pesoRoloG: "1000",
           estoqueG: "1000",
-          temperaturaBico: "220",
+          temperaturaBico: "215",
           temperaturaMesa: "55",
-          presetBambu: "Bambu PLA Basic",
+          presetBambu: "Generic PLA",
           notas: "",
         }
   );

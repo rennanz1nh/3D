@@ -1,0 +1,16 @@
+{
+  "id": "pla-insignia-matte-verde",
+  "marca": "Insignia",
+  "linha": "Matte PLA",
+  "material": "PLA",
+  "cor": "Verde",
+  "hex": "#3F8F4A",
+  "precoKg": 10.99,
+  "pesoRoloG": 1000,
+  "estoqueG": 1000,
+  "temperaturaBico": 215,
+  "temperaturaMesa": 55,
+  "amsCompativel": true,
+  "presetBambu": "Generic PLA",
+  "notas": "Insignia Matte PLA (Best Buy), 1,75 mm, 1 kg. No Bambu Studio use o preset Generic PLA e rode a calibração de dinâmica de fluxo uma vez por rolo (salva no slot do AMS). Matte é um pouco mais quebradiço: não deixe o filamento dobrado parado no AMS por dias. Se o carretel for de papelão, use um anel adaptador no AMS para não soltar pó. Cor e preço aproximados: confira e ajuste no Editar."
+}

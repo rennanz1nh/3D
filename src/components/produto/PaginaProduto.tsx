@@ -92,7 +92,13 @@ export function PaginaProduto({ d }: { d: DadosProduto }) {
               perfil: d.perfil,
               orientacao: d.imp.orientacao,
               materiais: d.ams.map((a) => a.filamentoInfo.material),
-              slots: d.ams.map((a) => ({ slot: a.slot, nome: `${a.filamentoInfo.material} ${a.filamentoInfo.cor}`, parte: a.parte })),
+              slots: d.ams.map((a) => ({
+                slot: a.slot,
+                nome: `${a.filamentoInfo.linha ?? a.filamentoInfo.material} ${a.filamentoInfo.cor}`,
+                parte: a.parte,
+                preset: a.filamentoInfo.presetBambu,
+                temperaturaBico: a.filamentoInfo.temperaturaBico,
+              })),
             }}
           />
           <Tabs defaultValue="impressao" className="mt-6">

@@ -74,13 +74,13 @@
     "ams": [
       {
         "slot": 2,
-        "filamento": "pla-basic-branco",
+        "filamento": "pla-insignia-matte-branco",
         "parte": "Base",
         "gramas": 30
       },
       {
         "slot": 1,
-        "filamento": "pla-basic-preto",
+        "filamento": "pla-insignia-matte-preto",
         "parte": "QR, textos e moldura",
         "gramas": 4
       }

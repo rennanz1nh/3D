@@ -7,7 +7,7 @@ export type ContextoDicas = {
   perfil: { nome: string; alturaCamada: number; paredes: number; preenchimentoPct: number; padraoPreenchimento: string; placa: string; suportes: string; brim: string };
   orientacao?: string;
   materiais: string[];
-  slots: { slot: number; nome: string; parte: string }[];
+  slots: { slot: number; nome: string; parte: string; preset?: string; temperaturaBico?: number }[];
   /** Per part: name and its Z range, to know when each colour starts. */
   partes: { nome: string; zMin: number; zMax: number }[];
 };
@@ -31,8 +31,22 @@ export function gerarDicas(a: AnaliseMalha, c: ContextoDicas): { antes: Dica[]; 
   const antes: Dica[] = [
     { titulo: "Placa limpa", texto: `Use a ${c.perfil.placa}. Lave com água e detergente e não encoste os dedos onde a peça vai ficar: gordura da mão é a causa nº 1 de peça soltando.` },
     multicor
-      ? { titulo: "Carregue o AMS", texto: c.slots.map((s) => `slot ${s.slot}: ${s.nome} (${s.parte})`).join(" · ") + ". No Bambu Studio, confira se cada slot aparece com o filamento certo.", destaque: true }
+      ? {
+          titulo: "Carregue o AMS",
+          texto:
+            c.slots.map((s) => `slot ${s.slot}: ${s.nome} (${s.parte})`).join(" · ") +
+            `. No Bambu Studio, configure cada slot com o preset ${[...new Set(c.slots.map((s) => s.preset ?? "do filamento"))].join(" / ")}.`,
+          destaque: true,
+        }
       : { titulo: "Filamento", texto: `${c.slots[0]?.nome ?? "Filamento"} no AMS ou no carretel externo, com o tipo certo selecionado no Bambu Studio.` },
+    ...(c.slots.some((s) => s.preset?.startsWith("Generic"))
+      ? [
+          {
+            titulo: "Calibre o filamento uma vez",
+            texto: `Filamento de outra marca: na P1S rode Calibração → Dinâmica de fluxo para cada rolo e salve no slot do AMS. Bico em ${c.slots.find((s) => s.temperaturaBico)?.temperaturaBico ?? 215} °C.`,
+          },
+        ]
+      : []),
     ...(soPLA ? [{ titulo: "PLA com a P1S fechada", texto: "Para PLA, deixe a tampa de vidro de cima aberta (ou a porta entreaberta). Fechada, a câmara esquenta e o PLA pode entupir o bico." }] : []),
   ];
 
