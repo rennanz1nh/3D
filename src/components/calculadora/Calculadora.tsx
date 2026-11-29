@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Calculator, Check, ClipboardCopy, Package, Plus, RotateCcw, Settings2, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -106,7 +106,9 @@ function lerSalvo(): Partial<Estado> | null {
 function Campo({ label, value, onChange, prefixo, sufixo, className, dica }: { label: string; value: string; onChange: (v: string) => void; prefixo?: string; sufixo?: string; className?: string; dica?: string }) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <Label title={dica}>{label}</Label>
+      <Label title={dica} className="truncate whitespace-nowrap">
+        {label}
+      </Label>
       <div className="relative">
         {prefixo && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[12.5px] text-muted">{prefixo}</span>}
         <Input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} className={cn(prefixo && "pl-7", sufixo && "pr-12", "v2-mono")} />
@@ -131,6 +133,15 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
     return salvo ? { ...base, ...salvo } : base;
   });
   const [mostrarCustos, setMostrarCustos] = useState(false);
+  const resultadoRef = useRef<HTMLDivElement>(null);
+  const [resultadoVisivel, setResultadoVisivel] = useState(false);
+  useEffect(() => {
+    const el = resultadoRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(([entry]) => setResultadoVisivel(entry.isIntersecting), { rootMargin: "0px 0px -40% 0px" });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
   const [copiado, setCopiado] = useState(false);
 
   useEffect(() => {
@@ -163,6 +174,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
   const margem = Math.min(0.9, num(e.margem) / 100);
   const imposto = num(e.imposto) / 100;
   const precoTeste = num(e.precoTeste);
+  const precoDireto = canais[0] ? precoSugerido(custo.total, canais[0], margem, imposto) : null;
 
   const partes = [
     { label: "Filamento", v: custo.filamento, cor: "var(--v2-flag)" },
@@ -171,7 +183,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
     { label: "Máquina", v: custo.maquina, cor: "#8B5CF6" },
     { label: "Falhas", v: custo.falha, cor: "#EF4444" },
     { label: "Mão de obra", v: custo.maoDeObra, cor: "#10B981" },
-    { label: "Embalagem + extras", v: custo.embalagem + custo.extras, cor: "#64748B" },
+    { label: "Embalagem", v: custo.embalagem + custo.extras, cor: "#64748B" },
   ];
 
   const carregarProduto = (slug: string) => {
@@ -201,7 +213,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
   };
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div className="grid gap-5 pb-16 md:pb-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       {/* ── Entradas ─────────────────────────────────────────────── */}
       <div className="flex min-w-0 flex-col gap-4">
         <Card>
@@ -327,12 +339,12 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
             <CardTitle>Tempo e trabalho</CardTitle>
           </CardHeader>
           <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Campo label="Tempo da mesa (h)" value={e.horas} onChange={set("horas")} sufixo="h" />
+            <Campo label="Tempo da mesa" value={e.horas} onChange={set("horas")} sufixo="h" />
             <Campo label="+ minutos" value={e.minutos} onChange={set("minutos")} sufixo="min" />
-            <Campo label="Unidades na mesa" value={e.unidades} onChange={set("unidades")} sufixo="un" />
-            <Campo label="Mão de obra por unidade" value={e.maoDeObraMin} onChange={set("maoDeObraMin")} sufixo="min" dica="Tirar da mesa, acabamento, embalar" />
-            <Campo label="Embalagem por unidade" value={e.embalagem} onChange={set("embalagem")} prefixo="$" />
-            <Campo label="Extras por unidade" value={e.extras} onChange={set("extras")} prefixo="$" dica="Argolas, ímãs, parafusos, cartão…" />
+            <Campo label="Peças na mesa" value={e.unidades} onChange={set("unidades")} sufixo="un" />
+            <Campo label="Mão de obra / peça" value={e.maoDeObraMin} onChange={set("maoDeObraMin")} sufixo="min" dica="Tirar da mesa, acabamento, embalar" />
+            <Campo label="Embalagem / peça" value={e.embalagem} onChange={set("embalagem")} prefixo="$" />
+            <Campo label="Extras / peça" value={e.extras} onChange={set("extras")} prefixo="$" dica="Argolas, ímãs, parafusos, cartão…" />
           </CardContent>
         </Card>
 
@@ -367,7 +379,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
       </div>
 
       {/* ── Resultado ────────────────────────────────────────────── */}
-      <div className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-[76px] xl:self-start">
+      <div id="resultado" ref={resultadoRef} className="flex min-w-0 scroll-mt-20 flex-col gap-4 xl:sticky xl:top-[76px] xl:self-start">
         <Card>
           <CardHeader className="flex-row items-start justify-between gap-3">
             <div>
@@ -413,7 +425,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
                 <TableRow>
                   <TableHead>Canal</TableHead>
                   <TableHead className="text-right">Preço</TableHead>
-                  <TableHead className="text-right">Taxas</TableHead>
+                  <TableHead className="hidden text-right sm:table-cell">Taxas</TableHead>
                   <TableHead className="text-right">Lucro</TableHead>
                   {precoTeste > 0 && <TableHead className="text-right">A {formatUSD(precoTeste)}</TableHead>}
                 </TableRow>
@@ -435,7 +447,7 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
                         )}
                       </TableCell>
                       <TableCell className="text-right text-[15px] font-extrabold text-accent">{p ? formatUSD(p) : "—"}</TableCell>
-                      <TableCell className="v2-mono text-right text-muted">{v ? formatUSD(v.taxa + v.imposto) : "—"}</TableCell>
+                      <TableCell className="v2-mono hidden text-right text-muted sm:table-cell">{v ? formatUSD(v.taxa + v.imposto) : "—"}</TableCell>
                       <TableCell className="v2-mono text-right">{v ? formatUSD(v.lucro) : "—"}</TableCell>
                       {t && (
                         <TableCell className={cn("v2-mono text-right font-semibold", t.lucro < 0 ? "text-bad" : "text-good")}>
@@ -470,6 +482,23 @@ export function Calculadora({ config, canais, filamentos, produtos }: { config: 
           </Badge>
         )}
       </div>
+
+      {/* Phones: the result sits below all the inputs, so keep a summary pinned above the tab bar. */}
+      {!resultadoVisivel && (
+        <div className="fixed inset-x-3 bottom-[76px] z-20 flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-2.5 shadow-[0_8px_24px_rgba(0,0,0,.18)] md:hidden">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] text-muted">Custo / peça</span>
+            <span className="block text-[17px] font-extrabold leading-tight">{formatUSD(custo.total)}</span>
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[11px] text-muted">{canais[0]?.nome.split(" ")[0]}</span>
+            <span className="block text-[17px] font-extrabold leading-tight text-accent">{precoDireto ? formatUSD(precoDireto) : "—"}</span>
+          </span>
+          <Button size="sm" onClick={() => resultadoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+            Ver preços
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
