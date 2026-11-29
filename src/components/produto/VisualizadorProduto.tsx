@@ -1,13 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { AlertTriangle, Box, CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { AlertTriangle, Box, CheckCircle2, Loader2, PencilRuler, Trash2, XCircle } from "lucide-react";
+import { apagarEdicao, listarEdicoes, type VersaoSalva } from "@/app/produtos/acoes";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { checagens, type Nivel } from "@/lib/analise-malha";
 import { gerarDicas, type ContextoDicas, type Dica } from "@/lib/dicas-impressao";
 import { cn } from "@/lib/utils";
+import { AmsSimulado } from "./AmsSimulado";
+import type { FilamentoEditor } from "./EditorModelo";
 import { Visualizador3D, type Peca, type ResultadoAnalise } from "./Visualizador3D";
+import type { Edicao } from "@/lib/edicao";
+
+// The editor (three.js + panels) only loads when it is opened.
+const EditorModelo = dynamic(() => import("./EditorModelo").then((m) => m.EditorModelo), { ssr: false });
+
+type DadosEditor = { produto: { slug: string; nome: string }; filamentos: FilamentoEditor[]; base: { gramas: number; tempoMin: number; unidadesPorMesa: number } };
+type PecaComFilamento = Peca & { filamento: string };
 
 const ICONE: Record<Nivel, React.ReactNode> = {
   ok: <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-good" />,
@@ -35,10 +47,43 @@ function Etapa({ titulo, dicas, inicio }: { titulo: string; dicas: Dica[]; inici
 }
 
 /** Photo / 3D gallery of the product page, plus the printability report and print tips. */
-export function VisualizadorProduto({ nome, fotos, pecas, contexto }: { nome: string; fotos: string[]; pecas: Peca[]; contexto: Omit<ContextoDicas, "partes"> }) {
+export function VisualizadorProduto({
+  nome,
+  fotos,
+  pecas,
+  contexto,
+  editor,
+}: {
+  nome: string;
+  fotos: string[];
+  pecas: PecaComFilamento[];
+  contexto: Omit<ContextoDicas, "partes">;
+  editor: DadosEditor;
+}) {
   const tem3d = pecas.length > 0;
   const [vista, setVista] = useState<"3d" | number>(tem3d ? "3d" : 0);
   const [res, setRes] = useState<ResultadoAnalise | null>(null);
+  const [editando, setEditando] = useState<{ nome: string; edicao: Edicao } | null | false>(false);
+  const [versoes, setVersoes] = useState<VersaoSalva[]>([]);
+  const carregarVersoes = useCallback(() => {
+    listarEdicoes(editor.produto.slug).then(setVersoes);
+  }, [editor.produto.slug]);
+  useEffect(() => {
+    if (tem3d) carregarVersoes();
+  }, [tem3d, carregarVersoes]);
+  const apagar = async (v: VersaoSalva) => {
+    let senha = "";
+    try {
+      senha = window.localStorage.getItem("prophecy-senha-estudio") ?? "";
+    } catch {
+      // storage blocked
+    }
+    if (!senha) senha = window.prompt("Senha do estúdio para apagar a versão:") ?? "";
+    if (!senha || !window.confirm(`Apagar a versão “${v.nome}”?`)) return;
+    const r = await apagarEdicao(senha, v.id);
+    if (!r.ok) window.alert(r.erro);
+    carregarVersoes();
+  };
 
   const lista = res ? checagens(res.total) : [];
   const problemas = lista.filter((c) => c.nivel !== "ok");
@@ -47,8 +92,14 @@ export function VisualizadorProduto({ nome, fotos, pecas, contexto }: { nome: st
   return (
     <div className="flex flex-col gap-4">
       <div>
+        {tem3d && vista === "3d" && <AmsSimulado slots={contexto.slots.map((s) => ({ slot: s.slot, nome: s.nome, parte: s.parte, hex: s.hex ?? "#9CA3AF", gramas: s.gramas }))} />}
         {vista === "3d" && tem3d ? (
-          <Visualizador3D pecas={pecas} onAnalise={setRes} className="aspect-[4/3] w-full" />
+          <div className="relative">
+            <Visualizador3D pecas={pecas} onAnalise={setRes} className="-mt-px aspect-[16/10] max-h-[440px] w-full rounded-t-none" />
+            <Button size="sm" className="absolute left-3 top-3 shadow-md" onClick={() => setEditando(null)}>
+              <PencilRuler /> Editar para imprimir
+            </Button>
+          </div>
         ) : fotos.length ? (
           <a href={fotos[vista as number]} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-line bg-surface-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -76,6 +127,45 @@ export function VisualizadorProduto({ nome, fotos, pecas, contexto }: { nome: st
           </div>
         )}
       </div>
+
+      {tem3d && versoes.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Versões editadas</CardTitle>
+            <CardDescription>Tamanho, cópias e cores salvos no editor. Abra para baixar o 3MF ou ajustar de novo.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-1.5">
+            {versoes.map((v) => (
+              <div key={v.id} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold">{v.nome}</span>
+                  <span className="v2-mono block text-[11px] text-muted">
+                    {v.dados.copias}× · escala {v.dados.escala.map((x) => Math.round(x * 100)).join("/")}% · {new Date(v.criadoEm).toLocaleDateString("en-US")}
+                  </span>
+                </span>
+                <Button size="sm" variant="outline" onClick={() => setEditando({ nome: v.nome, edicao: v.dados })}>
+                  Abrir
+                </Button>
+                <Button size="icon" variant="ghost" aria-label={`Apagar ${v.nome}`} onClick={() => apagar(v)}>
+                  <Trash2 />
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {editando !== false && (
+        <EditorModelo
+          produto={editor.produto}
+          pecas={pecas.map((p) => ({ url: p.url, nome: p.nome, filamento: p.filamento }))}
+          filamentos={editor.filamentos}
+          base={editor.base}
+          inicial={editando}
+          onFechar={() => setEditando(false)}
+          onSalvo={carregarVersoes}
+        />
+      )}
 
       {tem3d && (
         <Card>

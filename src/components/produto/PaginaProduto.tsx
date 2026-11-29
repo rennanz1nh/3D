@@ -32,6 +32,7 @@ function pecas3d(d: DadosProduto) {
         url: a.url,
         nome: slot?.parte ?? a.caminho.split("/").pop()!.replace(/\.stl$/i, ""),
         cor: slot?.filamentoInfo.hex ?? "#9CA3AF",
+        filamento: slot?.filamento ?? d.ams[0]?.filamento ?? "",
       };
     });
 }
@@ -88,6 +89,11 @@ export function PaginaProduto({ d }: { d: DadosProduto }) {
             nome={d.produto.nome}
             fotos={d.produto.fotos}
             pecas={pecas3d(d)}
+            editor={{
+              produto: { slug: d.produto.slug, nome: d.produto.nome },
+              filamentos: d.filamentos.map((f) => ({ id: f.id, nome: `${f.linha ?? f.material} ${f.cor}`, hex: f.hex })),
+              base: { gramas: d.totalG + d.imp.purgaG, tempoMin: d.imp.tempoMin, unidadesPorMesa: d.imp.unidadesPorMesa },
+            }}
             contexto={{
               perfil: d.perfil,
               orientacao: d.imp.orientacao,
@@ -98,6 +104,8 @@ export function PaginaProduto({ d }: { d: DadosProduto }) {
                 parte: a.parte,
                 preset: a.filamentoInfo.presetBambu,
                 temperaturaBico: a.filamentoInfo.temperaturaBico,
+                hex: a.filamentoInfo.hex,
+                gramas: a.gramas,
               })),
             }}
           />

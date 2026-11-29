@@ -7,7 +7,7 @@ export type ContextoDicas = {
   perfil: { nome: string; alturaCamada: number; paredes: number; preenchimentoPct: number; padraoPreenchimento: string; placa: string; suportes: string; brim: string };
   orientacao?: string;
   materiais: string[];
-  slots: { slot: number; nome: string; parte: string; preset?: string; temperaturaBico?: number }[];
+  slots: { slot: number; nome: string; parte: string; preset?: string; temperaturaBico?: number; hex?: string; gramas?: number }[];
   /** Per part: name and its Z range, to know when each colour starts. */
   partes: { nome: string; zMin: number; zMax: number }[];
 };

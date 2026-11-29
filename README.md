@@ -10,7 +10,7 @@ O site tem o mesmo visual do painel Cosmetic Marketplace: tema claro/escuro, men
 |---|---|
 | `/` Dashboard | Resumo, produtos, primeiros passos, filamentos do AMS |
 | `/produtos` | Catálogo agrupado por status (ideia → protótipo → testado → à venda) |
-| `/produtos/<slug>` | **Modelo 3D interativo** (lê os .stl, mostra nas cores do AMS sobre a mesa da P2S), **análise do arquivo** (malha fechada, cabe na mesa, apoio, balanços) e **dicas de impressão**; números do produto, cores no AMS, perfil, custos, preço por canal, downloads e histórico |
+| `/produtos/<slug>` | **AMS 2 Pro simulado** (qual cor em qual slot), **modelo 3D** sobre a mesa real da P2S (256 × 256 mm) com **régua em mm**, botão **Editar para imprimir** (tamanho, giro, cópias, cores, baixar 3MF/STL, salvar versão e barra de IA), **análise do arquivo** (malha fechada, cabe na mesa, apoio, balanços) e **dicas de impressão**; números do produto, cores no AMS, perfil, custos, preço por canal, downloads e histórico |
 | `/filamentos` | Rolos com a cor, preço/kg, estoque, temperaturas e preset do Bambu Studio; botões **Cadastrar filamento** e **Editar** salvam direto no banco (pedem a senha do estúdio) |
 | `/perfis` | Nossos perfis de processo e quais produtos usam cada um |
 | `/calculadora` | Calculadora de custo e preço (direto/Zelle, cartão, Etsy, eBay, TikTok Shop, Amazon Handmade) |

@@ -49,7 +49,7 @@ export async function montarDados(slug: string) {
   }));
   const ok = produto.impressoes.filter((i) => i.resultado === "ok").length;
 
-  return { produto, config, perfil, custo, imp, ams, totalG, ajustes, linhasCusto, precos, ok };
+  return { produto, config, perfil, custo, imp, ams, totalG, ajustes, linhasCusto, precos, ok, filamentos };
 }
 
 export type DadosProduto = NonNullable<Awaited<ReturnType<typeof montarDados>>>;

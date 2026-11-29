@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Box, Eye, EyeOff, Grid3x3, Loader2, Pause, Play, RotateCcw, ScanLine } from "lucide-react";
+import { Eye, EyeOff, Focus, Grid3x3, Loader2, Pause, Play, Ruler, ScanLine, Square } from "lucide-react";
 import { analisarMalha, juntarAnalises, niveisDeTopo, type AnaliseMalha } from "@/lib/analise-malha";
 import { cn } from "@/lib/utils";
+import { criarMesaP2S, criarRegua, descartarRegua } from "./cena-p2s";
 
 export type Peca = { url: string; nome: string; cor: string };
 export type ResultadoAnalise = { total: AnaliseMalha; partes: { nome: string; zMin: number; zMax: number }[] };
 
 type Controles = {
-  resetar: () => void;
+  verMesa: () => void;
+  verPeca: () => void;
   deCima: () => void;
+  regua: (sim: boolean) => void;
   girar: (sim: boolean) => void;
   mesa: (sim: boolean) => void;
   visivel: (i: number, sim: boolean) => void;
@@ -26,9 +29,9 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
   const caixa = useRef<HTMLDivElement>(null);
   const ctl = useRef<Controles | null>(null);
   const [estado, setEstado] = useState<"carregando" | "pronto" | "erro">("carregando");
-  const [tamanho, setTamanho] = useState<[number, number, number] | null>(null);
   const [girando, setGirando] = useState(false);
   const [mesa, setMesa] = useState(true);
+  const [regua, setRegua] = useState(true);
   const [visiveis, setVisiveis] = useState(() => pecas.map(() => true));
   const chave = pecas.map((p) => p.url + p.cor).join("|");
   const analiseRef = useRef(onAnalise);
@@ -48,6 +51,7 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
         const THREE = await import("three");
         const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
         const { STLLoader } = await import("three/addons/loaders/STLLoader.js");
+        const { CSS2DRenderer, CSS2DObject } = await import("three/addons/renderers/CSS2DRenderer.js");
         const loader = new STLLoader();
         const geos = await Promise.all(pecas.map((p) => loader.loadAsync(p.url)));
         if (!vivo) return geos.forEach((g) => g.dispose());
@@ -73,7 +77,6 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
         });
         const total = juntarAnalises(partes);
         analiseRef.current?.({ total, partes: pecas.map((p, i) => ({ nome: p.nome, zMin: zMins[i], zMax: zMaxs[i] })) });
-        setTamanho(total.tamanho);
 
         // ── scene ──
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
@@ -82,6 +85,10 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
         el.appendChild(renderer.domElement);
         renderer.domElement.style.display = "block";
         renderer.domElement.style.touchAction = "none";
+        // Overlay for the ruler labels (HTML, always crisp)
+        const rotulos = new CSS2DRenderer();
+        rotulos.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none";
+        el.appendChild(rotulos.domElement);
 
         const cena = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 10000);
@@ -107,23 +114,15 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
         const [sx, sy, sz] = [bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z];
         const maior = Math.max(sx, sy, sz, 10);
 
-        // P2S bed: 256 × 256 mm with a 10 mm grid
-        const placa = new THREE.Group();
-        const plano = new THREE.Mesh(new THREE.PlaneGeometry(256, 256), new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.9 }));
-        plano.position.z = -0.05;
-        placa.add(plano);
-        const grade = new THREE.GridHelper(256, 25, 0x666666, 0x666666);
-        grade.rotation.x = Math.PI / 2;
-        grade.position.z = -0.02;
-        (grade.material as InstanceType<typeof THREE.LineBasicMaterial>).transparent = true;
-        (grade.material as InstanceType<typeof THREE.LineBasicMaterial>).opacity = 0.35;
-        placa.add(grade);
+        // Bambu Lab P2S bed at real size (256 × 256 mm Textured PEI); the part sits centred on it
+        const placa = criarMesaP2S(THREE);
         cena.add(placa);
+        const caixaPeca = new THREE.Box3().setFromObject(grupo);
+        const medidas = criarRegua(THREE, CSS2DObject, caixaPeca);
+        cena.add(medidas);
 
         const aplicarTema = () => {
           cena.background = new THREE.Color(corDoTema("--v2-surface-2", "#F3F1EC"));
-          const escuro = document.documentElement.dataset.theme === "dark";
-          (plano.material as InstanceType<typeof THREE.MeshStandardMaterial>).color.set(escuro ? 0x2a2a2a : 0xd8d4cb);
         };
         aplicarTema();
         const tema = new MutationObserver(aplicarTema);
@@ -135,25 +134,31 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
         controls.autoRotateSpeed = 1.6;
         controls.maxPolarAngle = Math.PI * 0.95;
 
-        const posicionar = (dir: [number, number, number]) => {
-          const alvo = new THREE.Vector3(0, 0, sz / 2);
-          const d = new THREE.Vector3(...dir).normalize().multiplyScalar(maior * 2.1);
+        // tamanho = how much of the scene to frame (the whole plate, or just the part)
+        const posicionar = (dir: [number, number, number], tamanho: number, alvoZ: number) => {
+          const alvo = new THREE.Vector3(0, 0, alvoZ);
+          const d = new THREE.Vector3(...dir).normalize().multiplyScalar(tamanho * 2.0);
           camera.position.copy(alvo.clone().add(d));
           controls.target.copy(alvo);
-          camera.near = maior / 100;
-          camera.far = maior * 100;
+          camera.near = 0.5;
+          camera.far = 6000;
           camera.updateProjectionMatrix();
-          sol.position.set(maior, -maior, maior * 2);
-          contraLuz.position.set(-maior, maior, maior);
           controls.update();
         };
-        posicionar([1, -1.4, 1.15]);
+        sol.position.set(300, -300, 600);
+        contraLuz.position.set(-300, 300, 300);
+        const verMesa = () => posicionar([1, -1.5, 1.25], 235, -10);
+        const verPeca = () => posicionar([1, -1.4, 1.15], maior * 1.05, sz / 2);
+        // Small parts would be tiny on the full plate: start on the part, larger ones on the plate
+        if (maior < 90) verPeca();
+        else verMesa();
 
         const ajustar = () => {
           const w = el.clientWidth;
           const h = el.clientHeight;
           if (!w || !h) return;
           renderer.setSize(w, h, false);
+          rotulos.setSize(w, h);
           renderer.domElement.style.width = "100%";
           renderer.domElement.style.height = "100%";
           camera.aspect = w / h;
@@ -167,12 +172,15 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
           quadro = requestAnimationFrame(loop);
           controls.update();
           renderer.render(cena, camera);
+          rotulos.render(cena, camera);
         };
         loop();
 
         ctl.current = {
-          resetar: () => posicionar([1, -1.4, 1.15]),
-          deCima: () => posicionar([0, -0.001, 1]),
+          verMesa,
+          verPeca,
+          deCima: () => posicionar([0, -0.001, 1], Math.max(maior * 1.05, 40), 0),
+          regua: (sim) => (medidas.visible = sim),
           girar: (sim) => (controls.autoRotate = sim),
           mesa: (sim) => (placa.visible = sim),
           visivel: (i, sim) => malhas[i] && (malhas[i].visible = sim),
@@ -186,8 +194,10 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
           controls.dispose();
           geos.forEach((g) => g.dispose());
           malhas.forEach((m) => (m.material as InstanceType<typeof THREE.Material>).dispose());
+          descartarRegua(medidas);
           renderer.dispose();
           renderer.domElement.remove();
+          rotulos.domElement.remove();
         };
       } catch (e) {
         console.error("Visualizador 3D:", e);
@@ -220,16 +230,27 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
 
       {estado === "pronto" && (
         <>
-          <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-lg bg-surface/90 px-2.5 py-1.5 text-[11.5px] backdrop-blur">
-            <Box className="h-3.5 w-3.5 text-accent" />
-            <span className="v2-mono font-semibold">{tamanho?.map((n) => (Math.round(n * 10) / 10).toLocaleString("en-US")).join(" × ")} mm</span>
-          </div>
           <div className="absolute right-3 top-3 flex flex-col gap-1.5">
-            <button type="button" className={botao} title="Vista inicial" aria-label="Vista inicial" onClick={() => ctl.current?.resetar()}>
-              <RotateCcw className="h-4 w-4" />
+            <button type="button" className={botao} title="Ver a mesa inteira (256 × 256 mm)" aria-label="Ver a mesa inteira" onClick={() => ctl.current?.verMesa()}>
+              <Square className="h-4 w-4" />
+            </button>
+            <button type="button" className={botao} title="Aproximar da peça" aria-label="Aproximar da peça" onClick={() => ctl.current?.verPeca()}>
+              <Focus className="h-4 w-4" />
             </button>
             <button type="button" className={botao} title="Ver de cima" aria-label="Ver de cima" onClick={() => ctl.current?.deCima()}>
               <ScanLine className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              className={cn(botao, regua && "text-accent")}
+              title={regua ? "Esconder medidas" : "Mostrar medidas"}
+              aria-label={regua ? "Esconder medidas" : "Mostrar medidas"}
+              onClick={() => {
+                ctl.current?.regua(!regua);
+                setRegua(!regua);
+              }}
+            >
+              <Ruler className="h-4 w-4" />
             </button>
             <button
               type="button"

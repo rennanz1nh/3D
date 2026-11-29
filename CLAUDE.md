@@ -10,6 +10,7 @@
 - Toda conta de custo/preço fica em `src/lib/calculo.ts` (funções puras, com testes). A calculadora e as páginas de produto usam as mesmas funções.
 - Visual: tokens do "Admin V2" do repositório cosmetic-marketplace (`src/app/globals.css`, classes `bg-surface`, `text-muted`, `border-line`, `bg-pill`, `text-accent`…). Componentes estilo shadcn em `src/components/ui`.
 - Página do produto: visualizador 3D com three.js (`src/components/produto/Visualizador3D.tsx`, só no cliente), análise de malha em `src/lib/analise-malha.ts` e dicas em `src/lib/dicas-impressao.ts` (funções puras, com testes). Cada STL usa a cor do slot indicado em `arquivos[].slot`.
+- Editor (`src/components/produto/EditorModelo.tsx`, botão “Editar para imprimir”): escala, giro 90°, cópias (arranjo em `src/lib/edicao.ts`), cor por parte, exporta 3MF/STL (`src/lib/exportar3mf.ts`) e salva só os parâmetros em `prophecy_3d.edicoes` (`p3d_salvar_edicao` / `p3d_listar_edicoes` / `p3d_apagar_edicao`, com senha). A barra de IA (`pedirIA` em `src/app/produtos/acoes.ts`) usa o Vercel AI Gateway (`anthropic/claude-haiku-5.5`) e só devolve ações desse tipo + explicação; ela não altera a geometria.
 - `scripts/publicar-arquivos.mjs` copia fotos/arquivos de cada produto para `public/catalogo/` (gerado, fora do git) antes de `dev`/`build`.
 - Geradores (`scripts/placa-qr.mjs`, `scripts/chaveiro.mjs`) usam OpenSCAD 2021 e gravam em `pedidos/` (fora do git: dados de cliente).
 - Antes de commitar: `npm run validar`, `npm test`, `npx tsc --noEmit`, `npx eslint .`, `npm run build`.
