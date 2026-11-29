@@ -65,6 +65,8 @@ export type ProdutoCompleto = Produto & {
   fotos: string[];
   /** Files that actually exist on disk, with their public URL and size. */
   arquivosDisco: { caminho: string; url: string; bytes: number; existe: boolean; tipo: Produto["arquivos"][number]["tipo"]; descricao?: string }[];
+  /** Zip with the whole arquivos/ folder, built by scripts/publicar-arquivos.mjs (null when there are no files). */
+  zipUrl: string | null;
 };
 
 const IMG = /\.(png|jpe?g|webp|gif|avif)$/i;
@@ -105,7 +107,8 @@ export function getProdutos(): ProdutoCompleto[] {
           url: `/catalogo/${p.slug}/${a.caminho.split("/").map(encodeURIComponent).join("/")}`,
         };
       });
-      return { ...p, fotos, arquivosDisco };
+      const temArquivos = fs.existsSync(path.join(dir, "arquivos")) && fs.readdirSync(path.join(dir, "arquivos")).length > 0;
+      return { ...p, fotos, arquivosDisco, zipUrl: temArquivos ? `/catalogo/${p.slug}/${p.slug}-arquivos.zip` : null };
     })
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
