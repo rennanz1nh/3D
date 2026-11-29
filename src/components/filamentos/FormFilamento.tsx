@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState } from "react";
-import { Check, ClipboardCopy, Download, Pencil, Plus, X } from "lucide-react";
+import { createContext, useContext, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Loader2, Lock, Pencil, Plus, Save, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { MATERIAIS, type Filamento } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shell/PageHeader";
+import { salvarFilamento } from "@/app/filamentos/acoes";
 import { Carretel } from "./Carretel";
 
 type Material = (typeof MATERIAIS)[number];
@@ -121,11 +123,23 @@ export function PainelFilamento({ idsExistentes }: { idsExistentes: string[] }) 
   return <FormFilamento key={alvo === "novo" ? "novo" : alvo.id} inicial={alvo === "novo" ? null : alvo} idsExistentes={idsExistentes} onFechar={fechar} />;
 }
 
+const CHAVE_SENHA = "prophecy-senha-estudio";
+
 const texto = (v: number | undefined | null) => (v == null ? "" : String(v));
 
 function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filamento | null; idsExistentes: string[]; onFechar: () => void }) {
   const editando = !!inicial;
-  const [copiado, setCopiado] = useState(false);
+  const router = useRouter();
+  const [salvando, iniciar] = useTransition();
+  const [erro, setErro] = useState<string | null>(null);
+  const [salvo, setSalvo] = useState(false);
+  const [senha, setSenha] = useState(() => {
+    try {
+      return window.localStorage.getItem(CHAVE_SENHA) ?? "";
+    } catch {
+      return "";
+    }
+  });
   const [f, setF] = useState(
     inicial
       ? {
@@ -162,7 +176,7 @@ function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filament
   // Editing keeps the id (products point to it); a new roll gets one from material + brand + colour.
   const id = inicial ? inicial.id : slug(`${f.material} ${f.marca.split(" ")[0]} ${f.cor}`);
   const repetido = idsExistentes.includes(id);
-  const json = useMemo(() => {
+  const objeto = useMemo(() => {
     const o: Record<string, unknown> = {
       id,
       marca: f.marca.trim(),
@@ -179,27 +193,28 @@ function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filament
       ...(f.presetBambu.trim() ? { presetBambu: f.presetBambu.trim() } : {}),
       ...(f.notas.trim() ? { notas: f.notas.trim() } : {}),
     };
-    return JSON.stringify(o, null, 2) + "\n";
+    return o;
   }, [f, id]);
 
   const valido = !!f.marca.trim() && !!f.cor.trim() && (num(f.precoKg) ?? 0) > 0 && /^#[0-9a-fA-F]{6}$/.test(f.hex);
 
-  const baixar = () => {
-    const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${id}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(json);
-      setCopiado(true);
-      setTimeout(() => setCopiado(false), 1800);
-    } catch {
-      window.prompt("Copie o JSON:", json);
-    }
+  const salvar = () => {
+    setErro(null);
+    iniciar(async () => {
+      const r = await salvarFilamento(senha, objeto);
+      if (!r.ok) {
+        setErro(r.erro);
+        return;
+      }
+      try {
+        window.localStorage.setItem(CHAVE_SENHA, senha.trim());
+      } catch {
+        // Storage blocked: the password just won't be remembered.
+      }
+      setSalvo(true);
+      router.refresh();
+      setTimeout(onFechar, 900);
+    });
   };
 
   return (
@@ -209,8 +224,8 @@ function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filament
           <CardTitle>{editando ? `Editar ${inicial.material} ${inicial.cor}` : "Cadastrar filamento"}</CardTitle>
           <CardDescription>
             {editando
-              ? `Altere o que precisar e baixe o arquivo: ele substitui catalogo/filamentos/${id}.json (ou me mande as mudanças no chat que eu aplico).`
-              : "Preencha e baixe o arquivo. Ele vai para catalogo/filamentos/ (ou me mande os dados no chat que eu adiciono)."}
+              ? "Altere o que precisar e clique em Salvar: preços, custos e cores do site atualizam na hora."
+              : "Preencha e clique em Salvar: o rolo entra no estoque e já pode ser usado nos produtos e na calculadora."}
           </CardDescription>
         </div>
         <Button variant="ghost" size="icon" aria-label="Fechar" onClick={onFechar}>
@@ -307,13 +322,18 @@ function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filament
             </p>
             {FORA_DO_AMS.includes(f.material) && <p className="text-[11.5px] font-semibold text-warn">Use pelo carretel externo, não pelo AMS</p>}
           </div>
-          <p className="v2-mono break-all text-[11.5px] text-muted">catalogo/filamentos/{id}.json</p>
-          {!editando && repetido && <p className="text-[12px] font-semibold text-warn">Já existe um filamento com esse nome: o arquivo novo vai substituir o antigo.</p>}
-          <Button onClick={baixar} disabled={!valido}>
-            <Download /> Baixar arquivo
-          </Button>
-          <Button variant="outline" onClick={copiar} disabled={!valido}>
-            {copiado ? <Check /> : <ClipboardCopy />} {copiado ? "Copiado" : "Copiar JSON"}
+          {!editando && repetido && <p className="text-[12px] font-semibold text-warn">Já existe um rolo com esse nome: salvar vai substituir o que está lá.</p>}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="senha-estudio">Senha do estúdio</Label>
+            <span className="relative">
+              <Lock className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+              <Input id="senha-estudio" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} onKeyDown={(e) => e.key === "Enter" && valido && salvar()} className="pl-8" />
+            </span>
+            <span className="text-[11px] text-muted">Fica lembrada neste navegador.</span>
+          </div>
+          {erro && <p className="text-[12.5px] font-semibold text-bad">{erro}</p>}
+          <Button onClick={salvar} disabled={!valido || salvando || salvo}>
+            {salvando ? <Loader2 className="animate-spin" /> : salvo ? <Check /> : <Save />} {salvando ? "Salvando…" : salvo ? "Salvo" : "Salvar"}
           </Button>
         </div>
       </CardContent>

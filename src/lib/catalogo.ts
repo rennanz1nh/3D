@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
+import { rpc, supabaseConfigurado } from "./supabase";
 import { canaisSchema, configSchema, filamentoSchema, perfilSchema, produtoSchema, type Canal, type Config, type Filamento, type Perfil, type Produto } from "./schema";
 
 /* Reads the catalog straight from the repo (catalogo/). Everything is static: editing a
@@ -52,6 +53,28 @@ export function getFilamentos(): Filamento[] {
   });
 }
 
+/**
+ * The filaments we actually have. Source of truth: Supabase (prophecy_3d.filamentos, edited
+ * with the Salvar button). catalogo/filamentos/*.json is the seed and the fallback when the
+ * database is not configured or unreachable (local builds, tests).
+ */
+export async function carregarFilamentos(): Promise<Filamento[]> {
+  if (!supabaseConfigurado()) return getFilamentos();
+  try {
+    // Saving from the site refreshes the pages right away (revalidatePath); changes made straight
+    // in the database show up within 5 minutes.
+    const linhas = await rpc<unknown[]>("p3d_listar_filamentos", {}, { revalidate: 300, tags: ["filamentos"] });
+    const lista = (Array.isArray(linhas) ? linhas : []).flatMap((l) => {
+      const r = filamentoSchema.safeParse(l);
+      return r.success ? [r.data] : [];
+    });
+    return lista.length ? lista : getFilamentos();
+  } catch (e) {
+    console.error("Filamentos do Supabase indisponíveis, usando catalogo/filamentos:", (e as Error).message);
+    return getFilamentos();
+  }
+}
+
 export function getPerfis(): Perfil[] {
   return jsonsDaPasta(path.join(RAIZ, "perfis")).map((f) => {
     const v = validar(perfilSchema, lerJson(f), f);
@@ -74,7 +97,6 @@ const IMG = /\.(png|jpe?g|webp|gif|avif)$/i;
 export function getProdutos(): ProdutoCompleto[] {
   const pasta = path.join(RAIZ, "produtos");
   if (!fs.existsSync(pasta)) return [];
-  const filamentos = new Set(getFilamentos().map((f) => f.id));
   const perfis = new Set(getPerfis().map((p) => p.id));
   const canais = new Set(getCanais().map((c) => c.id));
 
@@ -87,9 +109,6 @@ export function getProdutos(): ProdutoCompleto[] {
       const p = validar(produtoSchema, lerJson(arq), arq);
       if (p.slug !== d.name) throw new Error(`${arq}: o slug "${p.slug}" deve ser igual ao nome da pasta "${d.name}"`);
       if (!perfis.has(p.impressao.perfil)) throw new Error(`${arq}: perfil "${p.impressao.perfil}" não existe em catalogo/perfis`);
-      for (const a of p.impressao.ams) {
-        if (!filamentos.has(a.filamento)) throw new Error(`${arq}: filamento "${a.filamento}" não existe em catalogo/filamentos`);
-      }
       for (const c of Object.keys(p.venda.precos)) {
         if (!canais.has(c)) throw new Error(`${arq}: canal "${c}" não existe em catalogo/canais.json`);
       }

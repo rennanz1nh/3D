@@ -4,7 +4,7 @@ import { PageHeader, Stat } from "@/components/shell/PageHeader";
 import { ProdutoCard } from "@/components/catalogo/bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getCanais, getConfig, getFilamentos, getPerfis, getProdutos } from "@/lib/catalogo";
+import { carregarFilamentos, getCanais, getConfig, getPerfis, getProdutos } from "@/lib/catalogo";
 import { custoDoProduto, precoSugerido } from "@/lib/calculo";
 import { STATUS, STATUS_LABEL } from "@/lib/schema";
 import { formatNum, formatUSD } from "@/lib/utils";
@@ -17,10 +17,10 @@ const PASSOS = [
   { feito: false, titulo: "Fotos e primeiro anúncio", texto: "Com o custo real, defina o preço por canal e publique (Etsy é um bom começo)." },
 ];
 
-export default function Dashboard() {
+export default async function Dashboard() {
   const config = getConfig();
   const produtos = getProdutos();
-  const filamentos = getFilamentos();
+  const filamentos = await carregarFilamentos();
   const perfis = getPerfis();
   const direta = getCanais().find((c) => c.id === "venda-direta") ?? getCanais()[0];
   const estoqueKg = filamentos.reduce((s, f) => s + (f.estoqueG ?? 0), 0) / 1000;

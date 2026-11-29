@@ -5,13 +5,13 @@ import { Stat } from "@/components/shell/PageHeader";
 import { BotaoEditar, CabecalhoFilamentos, FilamentosProvider, PainelFilamento } from "@/components/filamentos/FormFilamento";
 import { Carretel } from "@/components/filamentos/Carretel";
 import { Badge } from "@/components/ui/badge";
-import { getFilamentos, getProdutos } from "@/lib/catalogo";
+import { carregarFilamentos, getProdutos } from "@/lib/catalogo";
 import { formatNum, formatUSD } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Filamentos" };
 
-export default function Filamentos() {
-  const filamentos = [...getFilamentos()].sort((a, b) => a.material.localeCompare(b.material) || a.cor.localeCompare(b.cor, "pt-BR"));
+export default async function Filamentos() {
+  const filamentos = [...(await carregarFilamentos())].sort((a, b) => a.material.localeCompare(b.material) || a.cor.localeCompare(b.cor, "pt-BR"));
   const produtos = getProdutos();
   const usadoEm = (id: string) => produtos.filter((p) => p.impressao.ams.some((a) => a.filamento === id));
   const estoqueG = filamentos.reduce((s, f) => s + (f.estoqueG ?? 0), 0);

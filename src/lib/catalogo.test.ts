@@ -22,6 +22,12 @@ describe("catálogo", () => {
     }
   });
 
+  it("os produtos usam filamentos que existem no catálogo (seed)", () => {
+    const ids = new Set(getFilamentos().map((f) => f.id));
+    const faltando = getProdutos().flatMap((p) => p.impressao.ams.filter((a) => !ids.has(a.filamento)).map((a) => `${p.slug}: ${a.filamento}`));
+    expect(faltando).toEqual([]);
+  });
+
   it("todo arquivo listado existe na pasta do produto", () => {
     const faltando = getProdutos().flatMap((p) => p.arquivosDisco.filter((a) => !a.existe).map((a) => `${p.slug}/${a.caminho}`));
     expect(faltando).toEqual([]);

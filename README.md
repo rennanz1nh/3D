@@ -11,7 +11,7 @@ O site tem o mesmo visual do painel Cosmetic Marketplace: tema claro/escuro, men
 | `/` Dashboard | Resumo, produtos, primeiros passos, filamentos do AMS |
 | `/produtos` | Catálogo agrupado por status (ideia → protótipo → testado → à venda) |
 | `/produtos/<slug>` | **Modelo 3D interativo** (lê os .stl, mostra nas cores do AMS sobre a mesa da P2S), **análise do arquivo** (malha fechada, cabe na mesa, apoio, balanços) e **dicas de impressão**; números do produto, cores no AMS, perfil, custos, preço por canal, downloads e histórico |
-| `/filamentos` | Rolos com a cor, preço/kg, estoque, temperaturas e preset do Bambu Studio; botões **Cadastrar filamento** e **Editar** geram o arquivo do rolo |
+| `/filamentos` | Rolos com a cor, preço/kg, estoque, temperaturas e preset do Bambu Studio; botões **Cadastrar filamento** e **Editar** salvam direto no banco (pedem a senha do estúdio) |
 | `/perfis` | Nossos perfis de processo e quais produtos usam cada um |
 | `/calculadora` | Calculadora de custo e preço (direto/Zelle, cartão, Etsy, eBay, TikTok Shop, Amazon Handmade) |
 
@@ -44,7 +44,7 @@ Os geradores de modelo usam o [OpenSCAD](https://openscad.org/) (instale e deixe
 catalogo/
   config.json            custos do estúdio (US$): impressora, energia, mão de obra, falhas, margem alvo
   canais.json            taxas por canal (faixas de preço: % + valor fixo em US$)
-  filamentos/<id>.json   um arquivo por rolo/cor (preço por kg em US$!)
+  filamentos/<id>.json   ponto de partida dos rolos (os valores atuais ficam no Supabase, área prophecy_3d)
   perfis/<id>.json       nossos perfis de processo (camada, paredes, preenchimento…)
   produtos/<slug>/
     produto.json         ficha do produto (veja o modelo abaixo)

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AppShell } from "@/components/shell/AppShell";
-import { getConfig, getFilamentos } from "@/lib/catalogo";
+import { carregarFilamentos, getConfig } from "@/lib/catalogo";
 
 const montserrat = localFont({
   variable: "--font-display",
@@ -27,10 +27,10 @@ export const viewport: Viewport = { themeColor: [{ color: "#F7F5F1", media: "(pr
 // Applies the saved theme before the first paint so there is no light→dark flash.
 const temaInicial = `try{var t=localStorage.getItem("prophecy-theme");document.documentElement.dataset.theme=t==="dark"?"dark":"light"}catch(e){}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const config = getConfig();
   // Spool colours drawn on the printer thumbnail: the first four PLA rolls we have in stock.
-  const amsCores = getFilamentos()
+  const amsCores = (await carregarFilamentos())
     .filter((f) => f.amsCompativel && (f.estoqueG ?? 1) > 0)
     .slice(0, 4)
     .map((f) => f.hex);

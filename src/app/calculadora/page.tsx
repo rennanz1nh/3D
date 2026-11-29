@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Calculadora, type ProdutoResumo } from "@/components/calculadora/Calculadora";
-import { getCanais, getConfig, getFilamentos, getProdutos } from "@/lib/catalogo";
+import { carregarFilamentos, getCanais, getConfig, getProdutos } from "@/lib/catalogo";
 import { custoInputDoProduto } from "@/lib/calculo";
 
 export const metadata: Metadata = { title: "Calculadora" };
 
-export default function CalculadoraPage() {
+export default async function CalculadoraPage() {
   const config = getConfig();
-  const filamentos = getFilamentos();
+  const filamentos = await carregarFilamentos();
   const produtos: ProdutoResumo[] = getProdutos().map((p) => ({
     slug: p.slug,
     nome: p.nome,
