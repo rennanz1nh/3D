@@ -84,22 +84,37 @@ Se o pedido exigir mudar o desenho em si (ex.: trocar o texto, furo maior), expl
 Responda sempre em português do Brasil, curto e prático. Respeite os limites da mesa; se o pedido não couber, ajuste para o máximo que cabe e diga isso.
 Para "explicar", deixe as ações em null/vazio e responda com a explicação.`;
 
+/**
+ * Models tried in order. The Vercel AI Gateway free tier blocks some models
+ * ("Free tier users do not have access to this model"), so on that error we
+ * move to the next one instead of failing.
+ */
+const MODELOS_IA = ["anthropic/claude-haiku-5.5", "anthropic/claude-haiku-4.5", "google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"];
+const SEM_ACESSO = /free tier|do(es)? not have access|not available|not found|model.*(unsupported|not supported)/i;
+
 export async function pedirIA(texto: string, ctx: ContextoIA): Promise<RespostaIA> {
   const pedido = texto.trim().slice(0, 600);
   if (!pedido) return { ok: false, erro: "Escreva o que você quer." };
-  try {
-    const { output } = await generateText({
-      model: "anthropic/claude-haiku-5.5",
-      system: SISTEMA,
-      prompt: `Estado atual do editor (JSON):\n${JSON.stringify(ctx)}\n\nPedido: ${pedido}`,
-      output: Output.object({ schema: acoesSchema }),
-      maxOutputTokens: 800,
-    });
-    return { ok: true, resposta: output.resposta, acoes: output.acoes };
-  } catch (e) {
-    const msg = (e as Error).message ?? "";
-    console.error("pedirIA falhou:", (e as Error).name, msg.slice(0, 500));
-    if (/auth|oidc|api key|401|403/i.test(msg)) return { ok: false, erro: "A IA não está liberada neste ambiente (AI Gateway da Vercel). No site publicado ela funciona." };
-    return { ok: false, erro: `A IA não respondeu agora (${(e as Error).name}: ${msg.slice(0, 140)}). Tente de novo.` };
+  let ultimo: Error | null = null;
+  for (const modelo of MODELOS_IA) {
+    try {
+      const { output } = await generateText({
+        model: modelo,
+        system: SISTEMA,
+        prompt: `Estado atual do editor (JSON):\n${JSON.stringify(ctx)}\n\nPedido: ${pedido}`,
+        output: Output.object({ schema: acoesSchema }),
+        maxOutputTokens: 800,
+      });
+      return { ok: true, resposta: output.resposta, acoes: output.acoes };
+    } catch (e) {
+      ultimo = e as Error;
+      const msg = ultimo.message ?? "";
+      console.error(`pedirIA (${modelo}) falhou:`, ultimo.name, msg.slice(0, 300));
+      if (!SEM_ACESSO.test(msg)) break;
+    }
   }
+  const msg = ultimo?.message ?? "";
+  if (/free tier|credits/i.test(msg)) return { ok: false, erro: "O plano grátis do AI Gateway da Vercel não liberou nenhum modelo de IA. Adicione créditos no painel da Vercel (AI Gateway) para usar a barra." };
+  if (/auth|oidc|api key|401|403/i.test(msg)) return { ok: false, erro: "A IA não está liberada neste ambiente (AI Gateway da Vercel). No site publicado ela funciona." };
+  return { ok: false, erro: `A IA não respondeu agora (${ultimo?.name}: ${msg.slice(0, 140)}). Tente de novo.` };
 }
