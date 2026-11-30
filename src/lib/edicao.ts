@@ -7,8 +7,8 @@ import { MESA_P2S } from "./analise-malha";
 export const edicaoSchema = z.object({
   /** Scale per axis of the original model (1 = original size). */
   escala: z.tuple([z.number().min(0.05).max(10), z.number().min(0.05).max(10), z.number().min(0.05).max(10)]),
-  /** Rotation in degrees (multiples of 90) around X and Z. */
-  rotacao: z.object({ x: z.number(), z: z.number() }),
+  /** Rotation in degrees (multiples of 90): first Y, then X, then Z. Y came later, so it defaults to 0. */
+  rotacao: z.object({ x: z.number(), y: z.number().default(0), z: z.number() }),
   copias: z.number().int().min(1).max(100),
   /** Gap between copies on the plate (mm). */
   espacamento: z.number().min(1).max(50),
@@ -17,7 +17,7 @@ export const edicaoSchema = z.object({
 });
 export type Edicao = z.infer<typeof edicaoSchema>;
 
-export const edicaoInicial = (cores: string[]): Edicao => ({ escala: [1, 1, 1], rotacao: { x: 0, z: 0 }, copias: 1, espacamento: 5, cores });
+export const edicaoInicial = (cores: string[]): Edicao => ({ escala: [1, 1, 1], rotacao: { x: 0, y: 0, z: 0 }, copias: 1, espacamento: 5, cores });
 
 /** Keeps a margin from the plate edge so the first layer/brim does not fall off. */
 export const MARGEM_MESA = 5;

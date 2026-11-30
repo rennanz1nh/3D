@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { AlertTriangle, Bot, Check, Download, FileArchive, Loader2, Lock, Plus, RotateCcw, RotateCw, Save, Send, Unlock, X } from "lucide-react";
+import { AlertTriangle, Bot, Check, Sparkles, Download, FileArchive, Loader2, Lock, Plus, RotateCcw, RotateCw, Save, Send, Unlock, X } from "lucide-react";
 import type * as THREE_NS from "three";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { pedirIA, salvarEdicao, type ContextoIA, type RespostaIA } from "@/app/produtos/acoes";
 import { MESA_P2S } from "@/lib/analise-malha";
 import { angulo90, arranjarCopias, edicaoInicial, estimar, slotsDasCores, type Edicao } from "@/lib/edicao";
+import { melhoresPosicoes, type Posicao } from "@/lib/regras-impressao";
 import { gerar3MF, gerarZipSTL, type ObjetoExport } from "@/lib/exportar3mf";
 import { cn, formatDuracao, formatGramas } from "@/lib/utils";
 import { criarMesaP2S, criarRegua, descartarRegua } from "./cena-p2s";
@@ -108,6 +109,7 @@ export function EditorModelo({
     (THREE: typeof THREE_NS, ed: Edicao) => {
       const m = new THREE.Matrix4().makeRotationZ((ed.rotacao.z * Math.PI) / 180);
       m.multiply(new THREE.Matrix4().makeRotationX((ed.rotacao.x * Math.PI) / 180));
+      m.multiply(new THREE.Matrix4().makeRotationY((ed.rotacao.y * Math.PI) / 180));
       m.multiply(new THREE.Matrix4().makeScale(...ed.escala));
       return m;
     },
@@ -279,6 +281,16 @@ export function EditorModelo({
   };
   const escalaUniforme = (pct: number) => setE((s) => ({ ...s, escala: [pct / 100, pct / 100, pct / 100] }));
   const girar = (eixo: "x" | "z", graus: number) => setE((s) => ({ ...s, rotacao: { ...s.rotacao, [eixo]: angulo90(s.rotacao[eixo] + graus) } }));
+
+  // Best way to lie on the plate (least support, most area on the bed), from text-to-cad's candidates.
+  const [posicao, setPosicao] = useState<Posicao | null>(null);
+  const melhorPosicao = () => {
+    const c = cena.current;
+    if (!c) return;
+    const [melhor] = melhoresPosicoes(c.geos.map((g) => g.getAttribute("position").array as ArrayLike<number>));
+    setPosicao(melhor);
+    setE((s) => ({ ...s, rotacao: { x: melhor.rot.x, y: melhor.rot.y, z: s.rotacao.z } }));
+  };
 
   const aplicarIA = (r: Extract<RespostaIA, { ok: true }>) => {
     const a = r.acoes;
@@ -537,6 +549,14 @@ export function EditorModelo({
                 Tombar
               </Button>
             </div>
+            <Button variant="outline" size="sm" className="mt-2 w-full" onClick={melhorPosicao} disabled={!pronto} title="Testa as 6 posições e escolhe a de menos suporte e mais área na mesa">
+              <Sparkles /> Melhor posição
+            </Button>
+            {posicao && (
+              <p className="mt-1.5 text-[11.5px] leading-snug text-muted">
+                {posicao.nome}: {posicao.suporteG < 0.5 ? "sem suporte" : `≈ ${formatGramas(posicao.suporteG)} de suporte`}, {Math.round(posicao.contatoMm2).toLocaleString("en-US")} mm² na mesa, {fmt(posicao.alturaMm)} mm de altura.
+              </p>
+            )}
           </section>
 
           <section className={secao}>

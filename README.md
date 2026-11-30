@@ -157,3 +157,7 @@ O **preço sugerido** é o menor preço em que sobra a margem alvo depois das ta
   - tarifa da sua conta de luz (FPL, Duke, OUC…; padrão $0.16/kWh);
   - quanto vale sua hora (padrão $20).
 - [ ] Depois da primeira impressão de cada produto: `importar-3mf` + uma linha em `impressoes`.
+
+## Créditos
+
+As regras de impressão da análise do arquivo (paredes, pontes, quinas, suporte e a melhor posição na mesa) foram adaptadas do [text-to-cad](https://github.com/earthtojake/text-to-cad) (MIT, © 2026 Thompson Labs LLC). Detalhes e licença em [docs/creditos.md](docs/creditos.md).

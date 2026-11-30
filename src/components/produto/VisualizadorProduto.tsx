@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { checagens, type Nivel } from "@/lib/analise-malha";
 import { gerarDicas, type ContextoDicas, type Dica } from "@/lib/dicas-impressao";
+import { checagensRegras, gramasSuporte } from "@/lib/regras-impressao";
 import { cn } from "@/lib/utils";
 import { AmsSimulado } from "./AmsSimulado";
 import type { FilamentoEditor } from "./EditorModelo";
@@ -85,9 +86,14 @@ export function VisualizadorProduto({
     carregarVersoes();
   };
 
-  const lista = res ? checagens(res.total) : [];
+  // Short bridges (up to 5 mm) print without support: they don't count as overhang.
+  const total = res && res.regras ? { ...res.total, balancoMm2: Math.max(0, res.total.balancoMm2 - res.regras.pontes.areaCurtasMm2) } : res?.total;
+  const lista = res && total ? [...checagens(total), ...(res.regras ? checagensRegras(res.regras) : [])] : [];
   const problemas = lista.filter((c) => c.nivel !== "ok");
-  const dicas = res ? gerarDicas(res.total, { ...contexto, partes: res.partes }) : null;
+  const melhor = res?.posicoes?.[0];
+  const atual = res?.posicoes?.find((p) => p.rot.x === 0 && p.rot.y === 0);
+  const trocarPosicao = melhor && atual && melhor !== atual ? melhor : null;
+  const dicas = res && total ? gerarDicas(total, { ...contexto, partes: res.partes, regras: res.regras, melhorPosicao: trocarPosicao ?? undefined }) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -201,8 +207,30 @@ export function VisualizadorProduto({
                   </div>
                 ))}
               </div>
+              {res.posicoes && (
+                <div className={cn("flex gap-2.5 rounded-lg border p-2.5", trocarPosicao ? "border-warn/40 bg-warn-bg" : "border-line")}>
+                  {trocarPosicao ? ICONE.atencao : ICONE.ok}
+                  <span className="min-w-0 text-[12px] leading-snug">
+                    <span className="block text-[13px] font-bold">{trocarPosicao ? "Tem posição melhor na mesa" : "Já está na melhor posição"}</span>
+                    <span className="block text-muted">
+                      {trocarPosicao
+                        ? `${trocarPosicao.nome}: ${trocarPosicao.suporteG < 0.5 ? "sem suporte" : `≈ ${trocarPosicao.suporteG.toFixed(1)} g de suporte`} (hoje ${atual!.suporteG < 0.5 ? "sem suporte" : `≈ ${atual!.suporteG.toFixed(1)} g`}). Em “Editar para imprimir”, use Melhor posição.`
+                        : `Testei as 6 posições: ${atual && atual.suporteG >= 0.5 ? `a atual pede ≈ ${atual.suporteG.toFixed(1)} g de suporte, e nenhuma outra pede menos` : "a atual não pede suporte e tem a maior área encostada na mesa"}.`}
+                    </span>
+                  </span>
+                </div>
+              )}
               <p className="v2-mono text-[11px] text-muted">
                 {res.total.triangulos.toLocaleString("en-US")} triângulos · volume {res.total.volumeCm3.toLocaleString("en-US", { maximumFractionDigits: 1 })} cm³ · {pecas.length} {pecas.length > 1 ? "partes" : "parte"}
+                {res.regras && ` · suporte ≈ ${gramasSuporte(res.regras.suporteCm3).toFixed(1)} g · ${res.regras.paredes.amostras.toLocaleString("en-US")} pontos de parede medidos`}
+                {!res.regras && " · medindo paredes…"}
+              </p>
+              <p className="text-[11px] text-muted">
+                Regras de impressão adaptadas do{" "}
+                <a href="https://github.com/earthtojake/text-to-cad" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+                  text-to-cad
+                </a>{" "}
+                (MIT), com números dos guias da Protolabs, Hubs e Xometry.
               </p>
 
               {dicas && (

@@ -3,11 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Focus, Grid3x3, Loader2, Pause, Play, Ruler, ScanLine, Square } from "lucide-react";
 import { analisarMalha, juntarAnalises, niveisDeTopo, type AnaliseMalha } from "@/lib/analise-malha";
+import { analisarRegras, juntarRegras, melhoresPosicoes, type Posicao, type RegrasMalha } from "@/lib/regras-impressao";
 import { cn } from "@/lib/utils";
 import { criarMesaP2S, criarRegua, descartarRegua } from "./cena-p2s";
 
 export type Peca = { url: string; nome: string; cor: string };
-export type ResultadoAnalise = { total: AnaliseMalha; partes: { nome: string; zMin: number; zMax: number }[] };
+export type ResultadoAnalise = {
+  total: AnaliseMalha;
+  partes: { nome: string; zMin: number; zMax: number }[];
+  /** Walls, bridges, knife edges and support (text-to-cad rules); arrive a moment after the rest. */
+  regras?: RegrasMalha;
+  /** The six ways to lie on the plate, best first. */
+  posicoes?: Posicao[];
+};
 
 type Controles = {
   verMesa: () => void;
@@ -70,13 +78,25 @@ export function Visualizador3D({ pecas, onAnalise, className }: { pecas: Peca[];
         });
         const zMesa = Math.min(...zMins);
         const topos = arrays.map((a) => niveisDeTopo(a));
-        const partes = arrays.map((a, i) => {
+        const apoiosDe = (i: number) => {
           const apoios = new Set<number>();
           topos.forEach((t, j) => j !== i && t.forEach((z) => apoios.add(z)));
-          return analisarMalha(a, { zMesa, apoios });
-        });
+          return apoios;
+        };
+        const partes = arrays.map((a, i) => analisarMalha(a, { zMesa, apoios: apoiosDe(i) }));
         const total = juntarAnalises(partes);
-        analiseRef.current?.({ total, partes: pecas.map((p, i) => ({ nome: p.nome, zMin: zMins[i], zMax: zMaxs[i] })) });
+        const infoPartes = pecas.map((p, i) => ({ nome: p.nome, zMin: zMins[i], zMax: zMaxs[i] }));
+        analiseRef.current?.({ total, partes: infoPartes });
+        // The slower rules (wall sampling, six positions) run after the first frame is on screen.
+        setTimeout(() => {
+          if (!vivo) return;
+          try {
+            const regras = juntarRegras(arrays.map((a, i) => analisarRegras(a, { zMesa, apoios: apoiosDe(i) })));
+            analiseRef.current?.({ total, partes: infoPartes, regras, posicoes: melhoresPosicoes(arrays) });
+          } catch (e) {
+            console.error("Regras de impressão falharam:", e);
+          }
+        }, 60);
 
         // ── scene ──
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
