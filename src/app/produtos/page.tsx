@@ -7,6 +7,9 @@ import { carregarFilamentos, getCanais, getConfig, carregarProdutos } from "@/li
 import { custoDoProduto, precoSugerido } from "@/lib/calculo";
 import { STATUS, STATUS_LABEL } from "@/lib/schema";
 
+// The AI (create product / editor bar) runs in Server Actions on this page; Claude can take a minute.
+export const maxDuration = 300;
+
 export const metadata: Metadata = { title: "Produtos" };
 
 export default async function Produtos() {

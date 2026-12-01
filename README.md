@@ -161,3 +161,14 @@ O **preço sugerido** é o menor preço em que sobra a margem alvo depois das ta
 ## Créditos
 
 As regras de impressão da análise do arquivo (paredes, pontes, quinas, suporte e a melhor posição na mesa) foram adaptadas do [text-to-cad](https://github.com/earthtojake/text-to-cad) (MIT, © 2026 Thompson Labs LLC). Detalhes e licença em [docs/creditos.md](docs/creditos.md).
+
+## IA do site (Claude)
+
+A barra de IA do editor e o **Criar produto com IA** usam o Claude direto quando o projeto da Vercel tem a variável `ANTHROPIC_API_KEY` (chave criada em console.anthropic.com, cobrada lá). Sem ela, usam o AI Gateway da Vercel, que no plano grátis cai para o Gemini Flash.
+
+| Variável (Vercel → Settings → Environment Variables) | Para quê |
+|---|---|
+| `ANTHROPIC_API_KEY` | Liga o Claude |
+| `CLAUDE_MODELO` (opcional) | `claude-opus-5-5` (padrão, melhor), `claude-sonnet-5-5` (metade do preço) ou `claude-haiku-5-5` (bem mais barato) |
+
+Depois de salvar as variáveis, faça um Redeploy na Vercel.
