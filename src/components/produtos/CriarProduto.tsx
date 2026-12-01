@@ -45,6 +45,22 @@ const ICONE: Record<Nivel, React.ReactNode> = {
   erro: <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-bad" />,
 };
 
+const numerarLinhas = (scad: string) =>
+  scad
+    .split("\n")
+    .map((l, i) => `${String(i + 1).padStart(3)} | ${l}`)
+    .join("\n");
+
+/** Compiler error plus the numbered lines around the line it points at, for the AI to fix. */
+function explicarErro(erro: string, scad: string) {
+  const n = Number(/line (\d+)/.exec(erro)?.[1] ?? 0);
+  const linhas = scad.split("\n");
+  if (!n) return erro;
+  const de = Math.max(0, n - 5), ate = Math.min(linhas.length, n + 3);
+  const trecho = linhas.slice(de, ate).map((l, i) => `${de + i + 1}${de + i + 1 === n ? " >>" : "   "} ${l}`).join("\n");
+  return `${erro}\n\nTrecho (a linha marcada com >> é a do erro, ou o erro está logo antes dela):\n${trecho}\n\nLembre: é OpenSCAD 2021, não JavaScript nem Python. Sem "else if" sem chaves aninhadas erradas, sem ponto e vírgula depois de "}", sem operadores como += ou ++, sem "const"/"let x =" fora de let(), sem strings com aspas simples.`;
+}
+
 function baixarTexto(texto: string, nome: string) {
   const url = URL.createObjectURL(new Blob([texto], { type: "text/plain" }));
   Object.assign(document.createElement("a"), { href: url, download: nome }).click();
@@ -91,6 +107,8 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
   const [salvando, setSalvando] = useState<string | null>(null);
   const [erroSalvar, setErroSalvar] = useState("");
   const [verCodigo, setVerCodigo] = useState(false);
+  const [falhou, setFalhou] = useState<{ scad: string; erro: string } | null>(null);
+  const [modelo, setModelo] = useState("");
   const previa = useRef<HTMLDivElement>(null);
   const fimConversa = useRef<HTMLDivElement>(null);
   const iniciado = useRef(false);
@@ -125,24 +143,27 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
       if (!r.ok) return setConversa((c) => [...c, { autor: "ia", texto: r.ok ? "" : r.erro, erro: true }]);
       setEtapa("compilando");
       let comp = await compilar(r.dados);
-      // One automatic retry: the AI gets the compiler error and fixes its code.
-      if (!comp.ok) {
+      // Up to two automatic fixes: the AI gets the compiler error with the lines around it.
+      for (let tentativa = 0; !comp.ok && tentativa < 2; tentativa++) {
+        console.warn("OpenSCAD não compilou:", comp.erro, "\n" + numerarLinhas(r.dados.scad));
         setEtapa("corrigindo");
-        const erro = comp.erro;
-        const r2 = await criarProdutoIA({ pedido: "", anterior: r.dados, erroCompilacao: erro });
-        if (r2.ok) {
-          r = r2;
-          setEtapa("compilando");
-          comp = await compilar(r2.dados);
-        }
+        const r2 = await criarProdutoIA({ pedido: "", anterior: r.dados, erroCompilacao: explicarErro(comp.erro, r.dados.scad) });
+        if (!r2.ok) break;
+        r = r2;
+        setEtapa("compilando");
+        comp = await compilar(r2.dados);
       }
       if (!comp.ok) {
+        console.warn("OpenSCAD não compilou (final):", comp.erro, "\n" + numerarLinhas(r.dados.scad));
+        setFalhou({ scad: r.dados.scad, erro: comp.erro });
         setConversa((c) => [...c, { autor: "ia", texto: `O modelo não compilou: ${comp.ok ? "" : comp.erro.split("\n")[0]}. Tente pedir de outro jeito ou mais simples.`, erro: true }]);
         return;
       }
+      setFalhou(null);
       setRes(null);
       setDados(r.dados);
       setCompilado(comp.c);
+      setModelo(r.modelo);
       setConversa((c) => [...c, { autor: "ia", texto: r.ok ? r.dados.resposta : "" }]);
     } finally {
       setEtapa(null);
@@ -307,6 +328,13 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
 
         {/* side panel */}
         <aside className="flex w-full shrink-0 flex-col gap-3 overflow-y-auto border-t border-line bg-bg p-3 lg:w-[380px] lg:border-l lg:border-t-0">
+          {falhou && (
+            <section className={cn(secao, "border-bad/40")}>
+              <p className={titulo}>Código que não compilou</p>
+              <p className="v2-mono mb-2 text-[11px] text-bad">{falhou.erro.split("\n")[0]}</p>
+              <pre className="v2-mono max-h-56 overflow-auto rounded-lg bg-surface-2 p-2 text-[10.5px] leading-snug">{numerarLinhas(falhou.scad)}</pre>
+            </section>
+          )}
           {!dados ? (
             <div className={secao}>
               <p className={titulo}>Como funciona</p>
@@ -372,6 +400,12 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
                     </dd>
                     <dt className="text-muted">Compilou em</dt>
                     <dd className="v2-mono text-right">{(compilado!.ms / 1000).toFixed(1)} s</dd>
+                    {modelo && (
+                      <>
+                        <dt className="text-muted">IA</dt>
+                        <dd className="v2-mono truncate text-right">{modelo.split("/").pop()}</dd>
+                      </>
+                    )}
                   </dl>
                   <p className="mt-1.5 text-[11px] text-muted">Pelo volume do modelo. Depois de fatiar, importe o 3MF para ficar exato.</p>
                 </section>

@@ -86,6 +86,32 @@ CÓDIGO (obrigatório):
 - Proibido: include, use, import, surface, arquivos externos.
 - Texto: só font = "Liberation Sans:style=Bold" ou "Liberation Sans". Letras com pelo menos 6 mm de altura.
 - $fn entre 32 e 64. Nada de minkowski em peças grandes (fica lento).
+- Sintaxe: é OpenSCAD, não JavaScript nem Python. Variáveis com "nome = valor;" (sem const/var/let fora de let()), sem += ou ++, strings só com aspas duplas, sem ";" depois de "}", "if (...) { ... } else { ... }", laços com "for (i = [0 : n - 1]) { ... }", módulos com "module nome() { ... }", funções com "function f(x) = expressão;".
+
+EXEMPLO DO FORMATO (chaveiro de 2 cores; siga a estrutura, não as medidas):
+nome = "Luna";          // texto do chaveiro
+tamanho_texto = 9;      // altura das letras (mm)
+espessura = 3;          // base (mm)
+relevo = 1;             // altura do texto (mm)
+parte = "tudo";
+$fn = 48;
+largura = len(nome) * tamanho_texto * 0.75 + 16;
+module base() {
+  difference() {
+    hull() {
+      translate([4, 4, 0]) cylinder(r = 4, h = espessura);
+      translate([largura - 4, 4, 0]) cylinder(r = 4, h = espessura);
+      translate([4, 16, 0]) cylinder(r = 4, h = espessura);
+      translate([largura - 4, 16, 0]) cylinder(r = 4, h = espessura);
+    }
+    translate([5, 10, -1]) cylinder(d = 4.5, h = espessura + 2);
+  }
+}
+module texto() {
+  translate([11, 10, espessura]) linear_extrude(relevo) text(nome, size = tamanho_texto, font = "Liberation Sans:style=Bold", valign = "center");
+}
+if (parte == "base" || parte == "tudo") color("black") base();
+if (parte == "texto" || parte == "tudo") color("white") texto();
 
 REGRAS DE IMPRESSÃO (guias Protolabs/Hubs/Xometry, via text-to-cad):
 - Paredes em pé com pelo menos 1,2 mm (mínimo absoluto 0,8 mm = duas linhas do bico).
