@@ -14,16 +14,31 @@ export const MODELOS_CODIGO = ["anthropic/claude-haiku-5.5", "anthropic/claude-h
 const SEM_ACESSO = /free tier|do(es)? not have access|not available|not found|model.*(unsupported|not supported)/i;
 const RESPOSTA_QUEBRADA = /NoObjectGenerated|TypeValidation|JSONParse|NoOutput/i;
 
+/** data:image/...;base64,... → image part for the AI SDK. */
+function parteImagem(dataUrl: string) {
+  const m = /^data:(image\/[a-z+.-]+);base64,(.+)$/i.exec(dataUrl);
+  if (!m) throw new Error("Imagem inválida");
+  return { type: "image" as const, image: m[2], mediaType: m[1] };
+}
+
 export type RespostaObjeto<T> = { ok: true; output: T; modelo: string } | { ok: false; erro: string };
 
 export async function gerarObjeto<S extends z.ZodType>(
   schema: S,
-  { system, prompt, maxOutputTokens, modelos = MODELOS_IA, rotulo = "ia" }: { system: string; prompt: string; maxOutputTokens: number; modelos?: string[]; rotulo?: string }
+  {
+    system,
+    prompt,
+    imagem,
+    maxOutputTokens,
+    modelos = MODELOS_IA,
+    rotulo = "ia",
+  }: { system: string; prompt: string; /** JPEG/PNG as a data URL, sent with the prompt (vision). */ imagem?: string; maxOutputTokens: number; modelos?: string[]; rotulo?: string }
 ): Promise<RespostaObjeto<z.infer<S>>> {
   let ultimo: Error | null = null;
   for (const modelo of modelos) {
     try {
-      const { output } = await generateText({ model: modelo, system, prompt, output: Output.object({ schema }), maxOutputTokens });
+      const conteudo = imagem ? { messages: [{ role: "user" as const, content: [{ type: "text" as const, text: prompt }, parteImagem(imagem)] }] } : { prompt };
+      const { output } = await generateText({ model: modelo, system, ...conteudo, output: Output.object({ schema }), maxOutputTokens });
       return { ok: true, output: output as z.infer<S>, modelo };
     } catch (e) {
       ultimo = e as Error;

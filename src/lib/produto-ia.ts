@@ -124,6 +124,20 @@ REGRAS DE IMPRESSÃO (guias Protolabs/Hubs/Xometry, via text-to-cad):
 Responda em português do Brasil. Se o pedido for vago, escolha medidas sensatas de produto vendável e diga quais escolheu.`;
 }
 
+/** Extra instructions when the person sent a picture. */
+export function regrasImagem(silhueta?: { larguraMm: number; alturaMm: number } | null) {
+  const linhas = [
+    "IMAGEM: a pessoa mandou uma imagem junto com o pedido. Olhe a imagem com atenção.",
+    "- Se for a foto de um objeto: recrie a forma em OpenSCAD com medidas reais plausíveis (estime pelo tipo de objeto), simplificando detalhes que não imprimem bem.",
+  ];
+  if (silhueta)
+    linhas.push(
+      `- O site já converteu a imagem numa silhueta 2D pronta: chame \`desenho()\` (NÃO declare o módulo, ele é adicionado depois). Ela tem ${silhueta.larguraMm.toFixed(1)} × ${silhueta.alturaMm.toFixed(1)} mm e fica centrada na origem; use scale() ou resize() para mudar o tamanho, linear_extrude() para dar altura e offset(r = …) para criar uma borda em volta.`,
+      "- Para logo, desenho, letreiro ou forma (chaveiro no formato do desenho, placa com logo em relevo, cortador de biscoito, ímã), use `desenho()`: fica idêntico à imagem. Para a foto de um objeto 3D (caneca, vaso, peça), modele à mão e não use `desenho()`."
+    );
+  return linhas.join("\n");
+}
+
 /** Strips what the browser compiler cannot (and must not) read. */
 export function limparScad(scad: string) {
   return scad

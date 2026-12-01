@@ -177,9 +177,20 @@ export async function carregarProdutosBanco(): Promise<Produto[]> {
  * Supabase Storage (bucket prophecy-3d). Repo products fall back to the local copy in
  * public/catalogo (scripts/publicar-arquivos.mjs) when the bucket can't be read.
  */
+/** Slugs deleted on the site ("Apagar produto"): hidden even when they are in catalogo/. */
+export async function carregarRemovidos(): Promise<Set<string>> {
+  if (!supabaseConfigurado()) return new Set();
+  try {
+    const lista = await rpc<string[]>("p3d_listar_removidos", {}, { revalidate: 300, tags: ["produtos"] });
+    return new Set(Array.isArray(lista) ? lista : []);
+  } catch {
+    return new Set();
+  }
+}
+
 export async function carregarProdutos(): Promise<ProdutoCompleto[]> {
-  const locais = getProdutos();
-  const [nuvem, banco] = await Promise.all([carregarArquivosNuvem(), carregarProdutosBanco()]);
+  const [nuvem, banco, removidos] = await Promise.all([carregarArquivosNuvem(), carregarProdutosBanco(), carregarRemovidos()]);
+  const locais = getProdutos().filter((p) => !removidos.has(p.slug));
   const daNuvem = (p: Produto) => {
     const { fotos, arquivos } = mesclarArquivos(p.slug, p.arquivos, nuvem ?? []);
     // Without the listing, trust produto.json for site products (their files only live in the bucket).

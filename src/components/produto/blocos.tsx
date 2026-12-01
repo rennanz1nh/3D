@@ -49,13 +49,12 @@ export function Acoes({ d }: { d: DadosProduto }) {
           <Calculator /> Calculadora
         </Link>
       </Button>
-      {d.produto.doBanco && (
-        <ApagarProduto
-          slug={d.produto.slug}
-          nome={d.produto.nome}
-          caminhos={[...d.produto.arquivosDisco.map((a) => a.caminho), ...d.produto.fotos.map((f) => `fotos/${decodeURIComponent(f.split("/").pop() ?? "")}`)]}
-        />
-      )}
+      <ApagarProduto
+        slug={d.produto.slug}
+        nome={d.produto.nome}
+        doRepositorio={!d.produto.doBanco}
+        caminhos={[...d.produto.arquivosDisco.map((a) => a.caminho), ...d.produto.fotos.map((f) => `fotos/${decodeURIComponent(f.split("/").pop() ?? "")}`)]}
+      />
     </div>
   );
 }

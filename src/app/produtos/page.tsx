@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { ProdutoCard, Vazio } from "@/components/catalogo/bits";
+import { ApagarProduto } from "@/components/produtos/ApagarProduto";
 import { BarraCriarProduto } from "@/components/produtos/CriarProduto";
 import { carregarFilamentos, getCanais, getConfig, carregarProdutos } from "@/lib/catalogo";
 import { custoDoProduto, precoSugerido } from "@/lib/calculo";
@@ -38,7 +39,20 @@ export default async function Produtos() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
               {g.itens.map((p) => {
                 const custo = custoDoProduto(p, filamentos, config).total;
-                return <ProdutoCard key={p.slug} produto={p} filamentos={filamentos} custo={custo} preco={precoSugerido(custo, direta, config.margemAlvoPct, config.impostoPct)} />;
+                return (
+                  <div key={p.slug} className="group/card relative">
+                    <ProdutoCard produto={p} filamentos={filamentos} custo={custo} preco={precoSugerido(custo, direta, config.margemAlvoPct, config.impostoPct)} />
+                    <div className="absolute right-2 top-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover/card:opacity-100 sm:focus-within:opacity-100">
+                      <ApagarProduto
+                        compacto
+                        slug={p.slug}
+                        nome={p.nome}
+                        doRepositorio={!p.doBanco}
+                        caminhos={[...p.arquivosDisco.map((a) => a.caminho), ...p.fotos.map((f) => `fotos/${decodeURIComponent(f.split("/").pop() ?? "")}`)]}
+                      />
+                    </div>
+                  </div>
+                );
               })}
             </div>
           </section>

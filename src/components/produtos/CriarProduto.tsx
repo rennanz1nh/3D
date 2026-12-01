@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Bot, CheckCircle2, Code2, Download, Loader2, Save, Send, Sparkles, X, XCircle } from "lucide-react";
+import { AlertTriangle, Bot, CheckCircle2, Code2, Download, ImagePlus, Loader2, Save, Send, Sparkles, X, XCircle } from "lucide-react";
 import { criarProdutoIA, conferirProdutoCriado, salvarProdutoCriado } from "@/app/produtos/criar-acoes";
 import { arquivosAtualizados } from "@/app/produtos/arquivos-acoes";
 import { AmsSimulado } from "@/components/produto/AmsSimulado";
@@ -16,6 +16,8 @@ import { gerarSTL } from "@/lib/exportar3mf";
 import { compilarScad } from "@/lib/openscad-cliente";
 import { estimarProduto, montarProduto, paraSlug, slotsDasPartes, volumeCm3, type RespostaCriar } from "@/lib/produto-ia";
 import { checagensRegras } from "@/lib/regras-impressao";
+import { lerImagem, retracar, type ImagemPedido } from "@/lib/imagem-cliente";
+import { comDesenho } from "@/lib/silhueta";
 import { cn, formatDuracao, formatGramas } from "@/lib/utils";
 
 /* "Criar produto com IA": describe a product, the AI writes it in OpenSCAD, the browser compiles
@@ -29,7 +31,7 @@ const Visualizador3D = dynamic(() => import("@/components/produto/Visualizador3D
 
 export type FilamentoCriar = { id: string; nome: string; hex: string };
 type Compilado = { partes: { id: string; vertices: Float32Array; url: string }[]; avisos: string[]; ms: number };
-type Mensagem = { autor: "voce" | "ia"; texto: string; erro?: boolean };
+type Mensagem = { autor: "voce" | "ia"; texto: string; erro?: boolean; foto?: string };
 type Etapa = "pensando" | "compilando" | "corrigindo" | null;
 
 const EXEMPLOS = [
@@ -70,8 +72,9 @@ function baixarTexto(texto: string, nome: string) {
 /** The bar on the Produtos page; opens the creator window with what was typed. */
 export function BarraCriarProduto({ filamentos }: { filamentos: FilamentoCriar[] }) {
   const [texto, setTexto] = useState("");
-  const [aberto, setAberto] = useState<string | null>(null);
-  const abrir = (t: string) => t.trim() && setAberto(t.trim());
+  const [aberto, setAberto] = useState<{ texto: string; arquivo?: File } | null>(null);
+  const foto = useRef<HTMLInputElement>(null);
+  const abrir = (t: string, arquivo?: File) => (t.trim() || arquivo) && setAberto({ texto: t.trim(), arquivo });
   return (
     <>
       <form
@@ -85,16 +88,31 @@ export function BarraCriarProduto({ filamentos }: { filamentos: FilamentoCriar[]
           <Sparkles className="h-4 w-4 text-accent" /> Criar produto com IA
         </span>
         <Input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Descreva o produto: “chaveiro com nome e patinha, 2 cores”, “porta-copos hexagonal”…" aria-label="Descreva o produto" className="flex-1" />
+        <input
+          ref={foto}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          aria-label="Foto ou logo para a IA"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) abrir(texto, f);
+          }}
+        />
+        <Button type="button" variant="outline" onClick={() => foto.current?.click()} title="Mande uma foto ou um logo">
+          <ImagePlus /> Foto
+        </Button>
         <Button type="submit" disabled={!texto.trim()}>
           <Send /> Criar
         </Button>
       </form>
-      {aberto !== null && <CriarProduto filamentos={filamentos} pedidoInicial={aberto} onFechar={() => setAberto(null)} />}
+      {aberto !== null && <CriarProduto filamentos={filamentos} pedidoInicial={aberto.texto} imagemInicial={aberto.arquivo} onFechar={() => setAberto(null)} />}
     </>
   );
 }
 
-export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filamentos: FilamentoCriar[]; pedidoInicial: string; onFechar: () => void }) {
+export function CriarProduto({ filamentos, pedidoInicial, imagemInicial, onFechar }: { filamentos: FilamentoCriar[]; pedidoInicial: string; imagemInicial?: File; onFechar: () => void }) {
   const router = useRouter();
   const [dados, setDados] = useState<RespostaCriar | null>(null);
   const [compilado, setCompilado] = useState<Compilado | null>(null);
@@ -109,6 +127,9 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
   const [verCodigo, setVerCodigo] = useState(false);
   const [falhou, setFalhou] = useState<{ scad: string; erro: string } | null>(null);
   const [modelo, setModelo] = useState("");
+  const [imagem, setImagem] = useState<ImagemPedido | null>(null);
+  const [erroImagem, setErroImagem] = useState("");
+  const entradaFoto = useRef<HTMLInputElement>(null);
   const previa = useRef<HTMLDivElement>(null);
   const fimConversa = useRef<HTMLDivElement>(null);
   const iniciado = useRef(false);
@@ -134,24 +155,29 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
     return { ok: true, c: { partes, avisos: r.avisos, ms: r.ms } };
   };
 
-  const pedir = async (pedido: string) => {
+  const pedir = async (pedido: string, img: ImagemPedido | null = imagem) => {
     if (etapa) return;
-    if (pedido) setConversa((c) => [...c, { autor: "voce", texto: pedido }]);
+    if (pedido || img) setConversa((c) => [...c, { autor: "voce", texto: pedido || "(só a imagem)", foto: img?.dataUrl }]);
     setEtapa("pensando");
+    const silhueta = img?.usar ? img.silhueta : null;
+    // The outline traced from the picture goes in as module desenho() when the code calls it.
+    const comImagem = (d: RespostaCriar): RespostaCriar => ({ ...d, scad: comDesenho(d.scad, silhueta) });
+    const medida = silhueta ? { larguraMm: silhueta.larguraMm, alturaMm: silhueta.alturaMm } : null;
     try {
-      let r = await criarProdutoIA({ pedido, anterior: dados ?? undefined });
+      let r = await criarProdutoIA({ pedido, anterior: dados ?? undefined, imagem: img?.dataUrl, silhueta: medida });
       if (!r.ok) return setConversa((c) => [...c, { autor: "ia", texto: r.ok ? "" : r.erro, erro: true }]);
+      r = { ...r, dados: comImagem(r.dados) };
       setEtapa("compilando");
       let comp = await compilar(r.dados);
       // Up to two automatic fixes: the AI gets the compiler error with the lines around it.
       for (let tentativa = 0; !comp.ok && tentativa < 2; tentativa++) {
         console.warn("OpenSCAD não compilou:", comp.erro, "\n" + numerarLinhas(r.dados.scad));
         setEtapa("corrigindo");
-        const r2 = await criarProdutoIA({ pedido: "", anterior: r.dados, erroCompilacao: explicarErro(comp.erro, r.dados.scad) });
+        const r2 = await criarProdutoIA({ pedido: "", anterior: r.dados, erroCompilacao: explicarErro(comp.erro, r.dados.scad), silhueta: medida });
         if (!r2.ok) break;
-        r = r2;
+        r = { ...r2, dados: comImagem(r2.dados) };
         setEtapa("compilando");
-        comp = await compilar(r2.dados);
+        comp = await compilar(r.dados);
       }
       if (!comp.ok) {
         console.warn("OpenSCAD não compilou (final):", comp.erro, "\n" + numerarLinhas(r.dados.scad));
@@ -170,16 +196,32 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
     }
   };
 
+  const anexar = async (arquivo: File) => {
+    setErroImagem("");
+    try {
+      const img = await lerImagem(arquivo);
+      setImagem(img);
+      return img;
+    } catch (e) {
+      setErroImagem((e as Error).message || "Não consegui ler essa imagem.");
+      return null;
+    }
+  };
+
   useEffect(() => {
     if (iniciado.current) return;
     iniciado.current = true;
-    void pedir(pedidoInicial);
+    void (async () => {
+      const img = imagemInicial ? await anexar(imagemInicial) : null;
+      // With only a picture, wait for the person to say what they want (or press Enviar).
+      if (pedidoInicial || !img) void pedir(pedidoInicial, img);
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const enviar = () => {
     const t = texto.trim();
-    if (!t || etapa) return;
+    if ((!t && !imagem) || etapa) return;
     setTexto("");
     void pedir(t);
   };
@@ -295,6 +337,10 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
             <div className="mt-3 flex flex-col gap-2">
               {conversa.map((m, i) => (
                 <div key={i} className={cn("max-w-[85%] rounded-xl px-3 py-2 text-[13px] leading-snug", m.autor === "voce" ? "self-end bg-primary text-primary-fg" : m.erro ? "bg-bad-bg text-bad" : "bg-surface border border-line")}>
+                  {m.foto && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={m.foto} alt="Imagem enviada" className="mb-1.5 max-h-28 rounded-md" />
+                  )}
                   {m.texto}
                 </div>
               ))}
@@ -306,6 +352,39 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
               <div ref={fimConversa} />
             </div>
           </div>
+          {(imagem || erroImagem) && (
+            <div className="flex flex-wrap items-center gap-3 border-t border-line bg-surface-2/60 px-3 py-2">
+              {erroImagem && <p className="text-[12px] font-semibold text-bad">{erroImagem}</p>}
+              {imagem && (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={imagem.dataUrl} alt="Imagem anexada" className="h-14 w-14 rounded-md border border-line object-cover" />
+                  {imagem.previa ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={imagem.previa} alt="Contorno tirado da imagem" className="h-14 max-w-[120px] rounded-md border border-line bg-white object-contain p-1" />
+                  ) : (
+                    <span className="text-[11.5px] text-muted">Sem contorno nítido: a IA vai olhar a foto.</span>
+                  )}
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 text-[12px]">
+                    <span className="truncate font-semibold">{imagem.nome}</span>
+                    {imagem.silhueta && (
+                      <span className="flex flex-wrap items-center gap-3">
+                        <label className="flex items-center gap-1.5">
+                          <input type="checkbox" checked={imagem.usar} onChange={(e) => setImagem({ ...imagem, usar: e.target.checked })} /> Usar o contorno (logo/desenho)
+                        </label>
+                        <button type="button" className="underline underline-offset-2" onClick={() => setImagem(retracar(imagem, !imagem.inverter))}>
+                          Inverter
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                  <Button type="button" variant="ghost" size="icon" aria-label="Tirar a imagem" onClick={() => setImagem(null)}>
+                    <X />
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -313,14 +392,35 @@ export function CriarProduto({ filamentos, pedidoInicial, onFechar }: { filament
             }}
             className="flex gap-2 border-t border-line bg-surface p-3"
           >
+            <input
+              ref={entradaFoto}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              aria-label="Anexar foto ou logo"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f) void anexar(f);
+              }}
+            />
+            <Button type="button" variant="outline" size="icon" aria-label="Anexar foto ou logo" title="Foto ou logo" disabled={ocupado} onClick={() => entradaFoto.current?.click()}>
+              <ImagePlus />
+            </Button>
             <Input
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder={dados ? "Peça um ajuste: “letras maiores”, “furo para argola”, “base em vermelho”, “mais fino”…" : "Descreva o produto…"}
+              placeholder={
+                imagem && !dados
+                  ? "Diga o que fazer com a imagem: “chaveiro no formato do logo, 2 cores”, “placa com o logo em relevo”…"
+                  : dados
+                    ? "Peça um ajuste: “letras maiores”, “furo para argola”, “base em vermelho”, “mais fino”…"
+                    : "Descreva o produto…"
+              }
               aria-label="Pedido para a IA"
               disabled={ocupado}
             />
-            <Button type="submit" disabled={ocupado || !texto.trim()}>
+            <Button type="submit" disabled={ocupado || (!texto.trim() && !imagem)}>
               {ocupado ? <Loader2 className="animate-spin" /> : <Send />} Enviar
             </Button>
           </form>

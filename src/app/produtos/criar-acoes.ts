@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { carregarFilamentos, carregarProdutos, getPerfis, getProdutos } from "@/lib/catalogo";
 import { gerarObjeto, MODELOS_CODIGO } from "@/lib/ia";
-import { normalizarResposta, paraSlug, regrasScad, respostaCriarSchema, type RespostaCriar } from "@/lib/produto-ia";
+import { normalizarResposta, paraSlug, regrasImagem, regrasScad, respostaCriarSchema, type RespostaCriar } from "@/lib/produto-ia";
+import { semDesenho } from "@/lib/silhueta";
 import { produtoSchema } from "@/lib/schema";
 import { ErroSupabase, rpc } from "@/lib/supabase";
 
@@ -16,28 +17,35 @@ export type PedidoCriar = {
   anterior?: RespostaCriar;
   /** Compile error of the previous answer, so the AI can fix its own code. */
   erroCompilacao?: string;
+  /** Picture sent by the person (JPEG data URL, ≤ ~1 MB), seen by the AI. */
+  imagem?: string;
+  /** Size of the silhouette the browser made from the picture (module desenho()), when in use. */
+  silhueta?: { larguraMm: number; alturaMm: number } | null;
 };
 export type RespostaCriarIA = { ok: true; dados: RespostaCriar; modelo: string } | { ok: false; erro: string };
 
-export async function criarProdutoIA({ pedido, anterior, erroCompilacao }: PedidoCriar): Promise<RespostaCriarIA> {
+export async function criarProdutoIA({ pedido, anterior, erroCompilacao, imagem, silhueta }: PedidoCriar): Promise<RespostaCriarIA> {
   const texto = pedido.trim().slice(0, 1500);
-  if (!texto && !erroCompilacao) return { ok: false, erro: "Descreva o produto que você quer." };
+  if (!texto && !erroCompilacao && !imagem) return { ok: false, erro: "Descreva o produto que você quer." };
+  if (imagem && (!/^data:image\/(jpeg|png|webp);base64,/.test(imagem) || imagem.length > 2_500_000)) return { ok: false, erro: "Imagem inválida ou grande demais." };
   const filamentos = (await carregarFilamentos()).map((f) => ({ id: f.id, nome: `${f.linha ?? f.material} ${f.cor}`, hex: f.hex }));
   const ocupados = (await carregarProdutos()).map((p) => p.slug).filter((s) => s !== anterior?.produto.slug);
 
   const partes: string[] = [];
   if (anterior) {
-    partes.push(`VERSÃO ATUAL (JSON, mantenha o que não for pedido para mudar e o mesmo slug):\n${JSON.stringify(anterior)}`);
+    const atual = { ...anterior, scad: semDesenho(anterior.scad) };
+    partes.push(`VERSÃO ATUAL (JSON, mantenha o que não for pedido para mudar e o mesmo slug):\n${JSON.stringify(atual)}`);
     if (erroCompilacao) partes.push(`O OpenSCAD deu erro ao compilar a versão atual. Corrija o código:\n${erroCompilacao.slice(0, 1500)}`);
     if (texto) partes.push(`PEDIDO DE AJUSTE: ${texto}`);
   } else {
-    partes.push(`PEDIDO: ${texto}`);
+    partes.push(`PEDIDO: ${texto || "Crie um produto vendável a partir da imagem."}`);
     partes.push(`Slugs já usados (escolha outro): ${ocupados.join(", ") || "nenhum"}`);
   }
 
   const r = await gerarObjeto(respostaCriarSchema, {
-    system: regrasScad(filamentos),
+    system: imagem || silhueta ? `${regrasScad(filamentos)}\n\n${regrasImagem(silhueta)}` : regrasScad(filamentos),
     prompt: partes.join("\n\n"),
+    imagem,
     maxOutputTokens: 6000,
     modelos: MODELOS_CODIGO,
     rotulo: "criarProdutoIA",

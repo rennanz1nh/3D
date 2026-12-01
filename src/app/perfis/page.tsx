@@ -4,13 +4,13 @@ import { PageHeader } from "@/components/shell/PageHeader";
 import { Kv, valorAjuste } from "@/components/catalogo/bits";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { getPerfis, getProdutos } from "@/lib/catalogo";
+import { carregarProdutos, getPerfis } from "@/lib/catalogo";
 
 export const metadata: Metadata = { title: "Perfis de impressão" };
 
-export default function Perfis() {
+export default async function Perfis() {
   const perfis = getPerfis();
-  const produtos = getProdutos();
+  const produtos = await carregarProdutos();
 
   return (
     <div>
