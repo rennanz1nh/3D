@@ -133,7 +133,8 @@ export function regrasImagem(silhueta?: { larguraMm: number; alturaMm: number } 
   if (silhueta)
     linhas.push(
       `- O site já converteu a imagem numa silhueta 2D pronta: chame \`desenho()\` (NÃO declare o módulo, ele é adicionado depois). Ela tem ${silhueta.larguraMm.toFixed(1)} × ${silhueta.alturaMm.toFixed(1)} mm e fica centrada na origem; use scale() ou resize() para mudar o tamanho, linear_extrude() para dar altura e offset(r = …) para criar uma borda em volta.`,
-      "- Para logo, desenho, letreiro ou forma (chaveiro no formato do desenho, placa com logo em relevo, cortador de biscoito, ímã), use `desenho()`: fica idêntico à imagem. Para a foto de um objeto 3D (caneca, vaso, peça), modele à mão e não use `desenho()`."
+      "- Para logo, desenho, letreiro ou forma (chaveiro no formato do desenho, placa com logo em relevo, cortador de biscoito, ímã), use `desenho()`: fica idêntico à imagem. Para a foto de um objeto 3D (caneca, vaso, peça), modele à mão e não use `desenho()`.",
+      "- A silhueta pode ter pedaços soltos (dedos de uma pata, letras separadas, pontos). Para virar uma peça só, ponha uma base inteira por baixo: por exemplo `linear_extrude(2.4) offset(r = 3) offset(r = 3) offset(delta = -3) desenho();` (fecha os vãos) e o desenho em relevo ou na outra cor por cima. O furo da argola fica numa aba dessa base, fora do desenho."
     );
   return linhas.join("\n");
 }
