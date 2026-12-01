@@ -11,8 +11,8 @@
     "validar": "vitest run src/lib/catalogo.test.ts",
     "importar-3mf": "node scripts/importar-3mf.mjs",
     "chaveiro": "node scripts/chaveiro.mjs",
-    "predev": "node scripts/publicar-arquivos.mjs",
-    "prebuild": "node scripts/publicar-arquivos.mjs",
+    "predev": "node scripts/publicar-arquivos.mjs && node scripts/preparar-openscad.mjs",
+    "prebuild": "node scripts/publicar-arquivos.mjs && node scripts/preparar-openscad.mjs",
     "placa-qr": "node scripts/placa-qr.mjs",
     "enviar-arquivos": "node scripts/enviar-arquivos.mjs"
   },
@@ -28,6 +28,7 @@
     "fflate": "^0.8.3",
     "lucide-react": "^1.84.0",
     "next": "^16.2.9",
+    "openscad-wasm": "0.0.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "server-only": "^0.0.1",

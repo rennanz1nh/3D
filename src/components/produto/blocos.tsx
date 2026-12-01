@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn, fmtData, formatDuracao, formatGramas, formatPct, formatUSD } from "@/lib/utils";
+import { ApagarProduto } from "@/components/produtos/ApagarProduto";
 import { ApagarArquivo, BaixarTudo, EnviarArquivos } from "./ArquivosNuvem";
 import type { DadosProduto } from "./dados";
 
@@ -48,6 +49,13 @@ export function Acoes({ d }: { d: DadosProduto }) {
           <Calculator /> Calculadora
         </Link>
       </Button>
+      {d.produto.doBanco && (
+        <ApagarProduto
+          slug={d.produto.slug}
+          nome={d.produto.nome}
+          caminhos={[...d.produto.arquivosDisco.map((a) => a.caminho), ...d.produto.fotos.map((f) => `fotos/${decodeURIComponent(f.split("/").pop() ?? "")}`)]}
+        />
+      )}
     </div>
   );
 }

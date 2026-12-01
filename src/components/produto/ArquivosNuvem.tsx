@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 const CHAVE_SENHA = "prophecy-senha-estudio";
 
-function senhaGuardada() {
+export function senhaGuardada() {
   try {
     return window.localStorage.getItem(CHAVE_SENHA) ?? "";
   } catch {
@@ -23,7 +23,7 @@ function senhaGuardada() {
   }
 }
 
-function guardarSenha(s: string) {
+export function guardarSenha(s: string) {
   try {
     window.localStorage.setItem(CHAVE_SENHA, s);
   } catch {
@@ -31,7 +31,7 @@ function guardarSenha(s: string) {
   }
 }
 
-async function chamarFuncao(corpo: Record<string, string>) {
+export async function chamarFuncao(corpo: Record<string, string>) {
   const r = await fetch(`${URL_SUPABASE}/functions/v1/p3d-arquivos`, {
     method: "POST",
     headers: { apikey: CHAVE_PUBLICA, "Content-Type": "application/json" },
@@ -40,6 +40,13 @@ async function chamarFuncao(corpo: Record<string, string>) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro ?? `Erro ${r.status}`);
   return j as { url?: string; ok?: boolean };
+}
+
+/** Sends one file to produtos/<slug>/<caminho> in the bucket (signed upload, studio password). */
+export async function enviarParaBucket(senha: string, slug: string, caminho: string, dados: Blob) {
+  const { url } = await chamarFuncao({ acao: "assinar", senha, produto: slug, caminho });
+  const r = await fetch(url!, { method: "PUT", headers: { "Content-Type": dados.type || "application/octet-stream", "x-upsert": "true" }, body: dados });
+  if (!r.ok) throw new Error(`${caminho}: o Storage recusou (${r.status}).`);
 }
 
 /** "Baixar tudo": zips every file of the product in the browser. */
@@ -103,9 +110,7 @@ export function EnviarArquivos({ slug }: { slug: string }) {
       for (const f of arquivos) {
         const caminho = caminhoParaEnvio(f.name);
         setStatus([...feitos, `Enviando ${caminho}…`]);
-        const { url } = await chamarFuncao({ acao: "assinar", senha: senha.trim(), produto: slug, caminho });
-        const r = await fetch(url!, { method: "PUT", headers: { "Content-Type": f.type || "application/octet-stream", "x-upsert": "true" }, body: f });
-        if (!r.ok) throw new Error(`${caminho}: o Storage recusou (${r.status}).`);
+        await enviarParaBucket(senha.trim(), slug, caminho, f);
         feitos.push(`✓ ${caminho}`);
         setStatus([...feitos]);
       }

@@ -9,7 +9,7 @@ O site tem o mesmo visual do painel Cosmetic Marketplace: tema claro/escuro, men
 | Página | O que tem |
 |---|---|
 | `/` Dashboard | Resumo, produtos, primeiros passos, filamentos do AMS |
-| `/produtos` | Catálogo agrupado por status (ideia → protótipo → testado → à venda) |
+| `/produtos` | Catálogo agrupado por status (ideia → protótipo → testado → à venda) e a barra **Criar produto com IA**: descreva o produto, a IA desenha em OpenSCAD, o navegador gera os STLs, você confere na mesa da P2S, pede ajustes e salva |
 | `/produtos/<slug>` | **AMS 2 Pro simulado** (qual cor em qual slot), **modelo 3D** sobre a mesa real da P2S (256 × 256 mm) com **régua em mm**, botão **Editar para imprimir** (tamanho, giro, cópias, cores, baixar 3MF/STL, salvar versão e barra de IA), **análise do arquivo** (malha fechada, cabe na mesa, apoio, balanços) e **dicas de impressão**; números do produto, cores no AMS, perfil, custos, preço por canal, downloads e histórico |
 | `/filamentos` | Rolos com a cor, preço/kg, estoque, temperaturas e preset do Bambu Studio; botões **Cadastrar filamento** e **Editar** salvam direto no banco (pedem a senha do estúdio) |
 | `/perfis` | Nossos perfis de processo e quais produtos usam cada um |
@@ -58,7 +58,7 @@ pedidos/                 saída dos geradores com dados de cliente (fora do git)
 src/                     o site (Next.js 16 + Tailwind 4)
 ```
 
-O site lê os JSON de `catalogo/` na hora do build. Para atualizar, basta editar o JSON e fazer o push.
+O site lê os JSON de `catalogo/` na hora do build. Produtos criados com a IA ficam no Supabase (tabela `prophecy_3d.produtos`) e aparecem junto. Para atualizar, basta editar o JSON e fazer o push.
 
 **Arquivos e fotos ficam no Supabase** (bucket `prophecy-3d`, pasta `produtos/<slug>/`). Dá para enviar, apagar e baixar tudo direto no card **Arquivos** da página do produto (pede a senha do estúdio). Se colocar arquivos na pasta do repositório, mande para o Supabase com:
 

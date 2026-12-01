@@ -89,6 +89,8 @@ export type ProdutoCompleto = Produto & {
   fotos: string[];
   /** Files of the product with their public URL and size (Supabase bucket; local copy as fallback). */
   arquivosDisco: ArquivoProduto[];
+  /** Created on the site ("Criar produto com IA"), stored in prophecy_3d.produtos, not in catalogo/. */
+  doBanco?: boolean;
 };
 
 const IMG = /\.(png|jpe?g|webp|gif|avif)$/i;
@@ -150,14 +152,43 @@ export async function carregarArquivosNuvem(): Promise<ArquivoNuvem[] | null> {
  * Products with photos and files served from Supabase Storage (bucket prophecy-3d). Falls back to
  * the local copy in public/catalogo (scripts/publicar-arquivos.mjs) when the bucket can't be read.
  */
+/** Products created on the site (prophecy_3d.produtos), validated like the ones in catalogo/. */
+export async function carregarProdutosBanco(): Promise<Produto[]> {
+  if (!supabaseConfigurado()) return [];
+  try {
+    const lista = await rpc<unknown[]>("p3d_listar_produtos", {}, { revalidate: 300, tags: ["produtos"] });
+    const perfis = new Set(getPerfis().map((p) => p.id));
+    return (Array.isArray(lista) ? lista : []).flatMap((bruto) => {
+      const r = produtoSchema.safeParse(bruto);
+      if (!r.success || !perfis.has(r.data.impressao.perfil)) {
+        console.warn("Produto do banco ignorado (inválido):", (bruto as { slug?: string })?.slug);
+        return [];
+      }
+      return [r.data];
+    });
+  } catch (e) {
+    console.warn("Produtos do banco indisponíveis:", (e as Error).message);
+    return [];
+  }
+}
+
+/**
+ * Products of catalogo/ plus the ones created on the site, with photos and files served from
+ * Supabase Storage (bucket prophecy-3d). Repo products fall back to the local copy in
+ * public/catalogo (scripts/publicar-arquivos.mjs) when the bucket can't be read.
+ */
 export async function carregarProdutos(): Promise<ProdutoCompleto[]> {
   const locais = getProdutos();
-  const nuvem = await carregarArquivosNuvem();
-  if (!nuvem) return locais;
-  return locais.map((p) => {
-    const { fotos, arquivos } = mesclarArquivos(p.slug, p.arquivos, nuvem);
-    return { ...p, fotos, arquivosDisco: arquivos };
-  });
+  const [nuvem, banco] = await Promise.all([carregarArquivosNuvem(), carregarProdutosBanco()]);
+  const daNuvem = (p: Produto) => {
+    const { fotos, arquivos } = mesclarArquivos(p.slug, p.arquivos, nuvem ?? []);
+    // Without the listing, trust produto.json for site products (their files only live in the bucket).
+    return nuvem ? { fotos, arquivosDisco: arquivos } : { fotos, arquivosDisco: arquivos.map((a) => ({ ...a, existe: true })) };
+  };
+  const slugsLocais = new Set(locais.map((p) => p.slug));
+  const doSite: ProdutoCompleto[] = banco.filter((p) => !slugsLocais.has(p.slug)).map((p) => ({ ...p, ...daNuvem(p), doBanco: true }));
+  const doRepo = nuvem ? locais.map((p) => ({ ...p, ...daNuvem(p) })) : locais;
+  return [...doRepo, ...doSite].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
 export async function carregarProduto(slug: string) {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { ProdutoCard, Vazio } from "@/components/catalogo/bits";
+import { BarraCriarProduto } from "@/components/produtos/CriarProduto";
 import { carregarFilamentos, getCanais, getConfig, carregarProdutos } from "@/lib/catalogo";
 import { custoDoProduto, precoSugerido } from "@/lib/calculo";
 import { STATUS, STATUS_LABEL } from "@/lib/schema";
@@ -21,11 +22,12 @@ export default async function Produtos() {
         title="Produtos"
         description={
           <>
-            Cada produto é uma pasta em <code className="v2-mono text-[12px]">catalogo/produtos/</code> com o <code className="v2-mono text-[12px]">produto.json</code>, os arquivos de
-            impressão e as fotos. O preço sugerido usa a margem alvo de {Math.round(config.margemAlvoPct * 100)}%.
+            Produtos do repositório (<code className="v2-mono text-[12px]">catalogo/produtos/</code>) e os criados aqui com a IA. Arquivos e fotos ficam no Supabase. O preço sugerido usa a
+            margem alvo de {Math.round(config.margemAlvoPct * 100)}%.
           </>
         }
       />
+      <BarraCriarProduto filamentos={filamentos.map((f) => ({ id: f.id, nome: `${f.linha ?? f.material} ${f.cor}`, hex: f.hex }))} />
       {!produtos.length && <Vazio titulo="Nenhum produto ainda">Crie uma pasta em catalogo/produtos seguindo o modelo do README.</Vazio>}
       <div className="flex flex-col gap-8">
         {grupos.map((g) => (

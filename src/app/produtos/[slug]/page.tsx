@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { montarDados } from "@/components/produto/dados";
 import { PaginaProduto } from "@/components/produto/PaginaProduto";
-import { getProduto, getProdutos } from "@/lib/catalogo";
+import { carregarProduto, getProdutos } from "@/lib/catalogo";
 
+// Products created on the site are rendered on demand (dynamicParams is on by default).
 export function generateStaticParams() {
   return getProdutos().map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  return { title: getProduto(slug)?.nome ?? "Produto" };
+  return { title: (await carregarProduto(slug))?.nome ?? "Produto" };
 }
 
 export default async function ProdutoPage({ params }: { params: Promise<{ slug: string }> }) {

@@ -39,3 +39,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## OpenSCAD (WebAssembly)
+
+O criador de produtos compila os modelos no navegador com o [OpenSCAD](https://github.com/openscad/openscad)
+compilado para WebAssembly (pacote npm `openscad-wasm`, licença GPL-2.0, sem modificações). O arquivo é
+copiado de `node_modules` para `public/openscad/` no build. Código-fonte: https://github.com/openscad/openscad
+e https://github.com/openscad/openscad-wasm.
+
+## Fontes Liberation
+
+`public/fonts/LiberationSans-*.ttf` (Red Hat / Google), licença SIL Open Font License 1.1, texto completo em
+`public/fonts/LICENSE-Liberation.txt`.
