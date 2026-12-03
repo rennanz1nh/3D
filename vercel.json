@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    { "path": "/api/cron/pedidos-canais", "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/order-alerts", "schedule": "*/10 * * * *" },
+    { "path": "/api/cron/tokens", "schedule": "17 9 * * *" },
+    { "path": "/api/cron/resumo-diario", "schedule": "0 0,1 * * *" }
+  ]
+}
