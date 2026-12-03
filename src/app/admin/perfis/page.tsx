@@ -55,7 +55,7 @@ export default async function Perfis() {
                   <div className="flex flex-wrap gap-1.5">
                     {usam.length ? (
                       usam.map((x) => (
-                        <Link key={x.slug} href={`/produtos/${x.slug}`}>
+                        <Link key={x.slug} href={`/admin/modelos/${x.slug}`}>
                           <Badge variant="outline" className="hover:border-flag hover:text-ink">
                             {x.nome}
                           </Badge>

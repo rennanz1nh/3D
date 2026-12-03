@@ -22,7 +22,7 @@ export function bytes(n: number) {
 
 export function Voltar() {
   return (
-    <Link href="/produtos" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink">
+    <Link href="/admin/modelos" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink">
       <ArrowLeft className="h-4 w-4" /> Produtos
     </Link>
   );
@@ -192,7 +192,7 @@ export function PerfilKv({ d, duasColunas }: { d: DadosProduto; duasColunas?: bo
 export function PerfilTitulo({ d }: { d: DadosProduto }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-2 align-middle">
-      <Link href="/perfis" className="text-accent hover:underline">
+      <Link href="/admin/perfis" className="text-accent hover:underline">
         {d.perfil.nome}
       </Link>
       <OrigemBadge origem={d.imp.origem} />

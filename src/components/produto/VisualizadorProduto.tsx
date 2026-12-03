@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { AlertTriangle, Box, CheckCircle2, Loader2, PencilRuler, Trash2, XCircle } from "lucide-react";
-import { apagarEdicao, listarEdicoes, type VersaoSalva } from "@/app/produtos/acoes";
+import { apagarEdicao, listarEdicoes, type VersaoSalva } from "@/app/admin/modelos/acoes";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { MATERIAIS, type Filamento } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shell/PageHeader";
-import { salvarFilamento } from "@/app/filamentos/acoes";
+import { salvarFilamento } from "@/app/admin/filamentos/acoes";
 import { Carretel } from "./Carretel";
 
 type Material = (typeof MATERIAIS)[number];

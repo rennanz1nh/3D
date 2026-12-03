@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CloudUpload, Download, Loader2, Trash2 } from "lucide-react";
 import { zipSync } from "fflate";
-import { arquivosAtualizados } from "@/app/produtos/arquivos-acoes";
+import { arquivosAtualizados } from "@/app/admin/modelos/arquivos-acoes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CHAVE_PUBLICA, URL_SUPABASE, caminhoParaEnvio } from "@/lib/arquivos";

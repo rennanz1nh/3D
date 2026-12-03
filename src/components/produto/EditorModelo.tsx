@@ -6,7 +6,7 @@ import type * as THREE_NS from "three";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { pedirIA, salvarEdicao, type ContextoIA, type RespostaIA } from "@/app/produtos/acoes";
+import { pedirIA, salvarEdicao, type ContextoIA, type RespostaIA } from "@/app/admin/modelos/acoes";
 import { MESA_P2S } from "@/lib/analise-malha";
 import { angulo90, arranjarCopias, edicaoInicial, estimar, slotsDasCores, type Edicao } from "@/lib/edicao";
 import { melhoresPosicoes, type Posicao } from "@/lib/regras-impressao";

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Trash2 } from "lucide-react";
-import { apagarProdutoCriado } from "@/app/produtos/criar-acoes";
-import { arquivosAtualizados } from "@/app/produtos/arquivos-acoes";
+import { apagarProdutoCriado } from "@/app/admin/modelos/criar-acoes";
+import { arquivosAtualizados } from "@/app/admin/modelos/arquivos-acoes";
 import { chamarFuncao, senhaGuardada } from "@/components/produto/ArquivosNuvem";
 import { Button } from "@/components/ui/button";
 
@@ -28,7 +28,7 @@ export function ApagarProduto({ slug, nome, caminhos, doRepositorio, compacto }:
       const r = await apagarProdutoCriado(senha, slug);
       if (!r.ok) throw new Error(r.erro);
       await arquivosAtualizados();
-      router.push("/produtos");
+      router.push("/admin/modelos");
       router.refresh();
     } catch (e) {
       window.alert((e as Error).message);

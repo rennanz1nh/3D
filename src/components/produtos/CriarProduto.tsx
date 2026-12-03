@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Bot, CheckCircle2, Code2, Download, ImagePlus, Loader2, Save, Send, Sparkles, X, XCircle } from "lucide-react";
-import { criarProdutoIA, conferirProdutoCriado, salvarProdutoCriado } from "@/app/produtos/criar-acoes";
-import { arquivosAtualizados } from "@/app/produtos/arquivos-acoes";
+import { criarProdutoIA, conferirProdutoCriado, salvarProdutoCriado } from "@/app/admin/modelos/criar-acoes";
+import { arquivosAtualizados } from "@/app/admin/modelos/arquivos-acoes";
 import { AmsSimulado } from "@/components/produto/AmsSimulado";
 import { enviarParaBucket, guardarSenha, senhaGuardada } from "@/components/produto/ArquivosNuvem";
 import type { ResultadoAnalise } from "@/components/produto/Visualizador3D";
@@ -276,7 +276,7 @@ export function CriarProduto({ filamentos, pedidoInicial, imagemInicial, onFecha
       if (!r.ok) throw new Error(r.erro);
       guardarSenha(s);
       await arquivosAtualizados();
-      router.push(`/produtos/${r.slug}`);
+      router.push(`/admin/modelos/${r.slug}`);
       onFechar();
     } catch (e) {
       setErroSalvar((e as Error).message);

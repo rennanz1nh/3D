@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronRight, Menu, Moon, PanelLeft, Sun, X } from "lucide-react";
+import { ChevronRight, ExternalLink, Menu, Moon, PanelLeft, Sun, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ImpressoraP2S } from "./ImpressoraP2S";
 import { Logo, LogoMark } from "./logo";
 import { SECTIONS, TABS, itemActive, type NavItem } from "./nav";
 import { RAIL_KEY, THEME_KEY, usePref, writePref } from "./prefs";
+import { Sair } from "./Sair";
 
 function Glyph({ item, slot = 28 }: { item: NavItem; slot?: number }) {
   const Icon = item.icon;
@@ -19,7 +20,7 @@ function Glyph({ item, slot = 28 }: { item: NavItem; slot?: number }) {
   );
 }
 
-export function AppShell({ children, printer, amsCores }: { children: React.ReactNode; printer: string; amsCores?: string[] }) {
+export function AppShell({ children, printer, amsCores, email }: { children: React.ReactNode; printer: string; amsCores?: string[]; email?: string }) {
   const pathname = usePathname();
   const theme = usePref(THEME_KEY);
   const dark = theme === "dark";
@@ -41,7 +42,7 @@ export function AppShell({ children, printer, amsCores }: { children: React.Reac
         className="sticky top-0 hidden h-screen shrink-0 flex-col border-r border-line bg-side transition-[width] duration-200 md:flex"
         style={{ width: rail ? 72 : 248 }}
       >
-        <Link href="/" className={cn("flex h-16 shrink-0 items-center border-b border-line", rail ? "justify-center" : "px-4")}>
+        <Link href="/admin" className={cn("flex h-16 shrink-0 items-center border-b border-line", rail ? "justify-center" : "px-4")}>
           {rail ? <LogoMark /> : <Logo />}
         </Link>
 
@@ -96,10 +97,16 @@ export function AppShell({ children, printer, amsCores }: { children: React.Reac
           <button type="button" onClick={() => writePref(RAIL_KEY, rail ? "0" : "1")} aria-label="Recolher ou expandir menu" title="Recolher / expandir menu" className={cn(iconBtn, "hidden md:flex")}>
             <PanelLeft className="h-[19px] w-[19px]" strokeWidth={1.8} />
           </button>
-          <Link href="/" className="md:hidden">
+          <Link href="/admin" className="md:hidden">
             <Logo />
           </Link>
           <div className="flex-1" />
+          <Link href="/" target="_blank" title="Abrir a loja" className={cn(iconBtn, "w-auto gap-1.5 px-2.5 text-[13px] font-semibold md:w-auto")}>
+            <ExternalLink className="h-4 w-4" strokeWidth={1.8} />
+            <span className="hidden sm:inline">Ver loja</span>
+          </Link>
+          {email && <span className="hidden max-w-[200px] truncate text-[12px] text-muted lg:inline">{email}</span>}
+          <Sair compacto className="h-[38px] border-0 px-2.5" />
           <button type="button" onClick={toggleDark} aria-label={dark ? "Mudar para modo claro" : "Mudar para modo noturno"} title={dark ? "Modo claro" : "Modo noturno"} className={cn(iconBtn, "text-accent")}>
             {dark ? <Sun className="h-[19px] w-[19px]" strokeWidth={1.8} /> : <Moon className="h-[19px] w-[19px]" strokeWidth={1.8} />}
           </button>

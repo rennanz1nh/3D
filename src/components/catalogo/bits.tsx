@@ -26,7 +26,7 @@ export function ProdutoCard({ produto, filamentos, custo, preco }: { produto: Pr
   const byId = new Map(filamentos.map((f) => [f.id, f]));
   const foto = produto.fotos[0];
   return (
-    <Link href={`/produtos/${produto.slug}`} className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-[0_0_0_1px_var(--v2-flag)]">
+    <Link href={`/admin/modelos/${produto.slug}`} className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition-shadow hover:shadow-[0_0_0_1px_var(--v2-flag)]">
       <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
         {foto ? (
           // eslint-disable-next-line @next/next/no-img-element

@@ -36,10 +36,10 @@ export default async function Dashboard() {
         actions={
           <>
             <Button asChild variant="outline">
-              <Link href="/produtos">Ver produtos</Link>
+              <Link href="/admin/modelos">Ver produtos</Link>
             </Button>
             <Button asChild>
-              <Link href="/calculadora">
+              <Link href="/admin/calculadora">
                 <Calculator /> Calculadora
               </Link>
             </Button>
@@ -58,7 +58,7 @@ export default async function Dashboard() {
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-[16px] font-bold">Produtos</h2>
-            <Link href="/produtos" className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
+            <Link href="/admin/modelos" className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
               Todos <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

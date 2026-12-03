@@ -100,7 +100,7 @@ export default async function Filamentos() {
                 <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
                   {usos.length ? (
                     usos.map((p) => (
-                      <Link key={p.slug} href={`/produtos/${p.slug}`}>
+                      <Link key={p.slug} href={`/admin/modelos/${p.slug}`}>
                         <Badge variant="outline" className="hover:border-flag hover:text-ink">
                           {p.nome}
                         </Badge>
