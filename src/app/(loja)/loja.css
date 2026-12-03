@@ -1,0 +1,146 @@
+/* Prophecy Studio storefront — styles that Tailwind utilities don't cover well.
+   Everything is scoped under .loja so the admin (/admin) is never affected. */
+
+body:has(.loja) {
+  background: #0b0b0b;
+  color: #f6f3ec;
+}
+
+.loja {
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.loja ::selection {
+  background: #ffc400;
+  color: #0b0b0b;
+}
+
+.loja :focus-visible {
+  outline: 2px solid #ffc400;
+  outline-offset: 2px;
+}
+
+/* Heavy display type */
+.loja .titulo-loja {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+/* Outline text for the hero ("printed" look) */
+.loja .contorno {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 2px currentColor;
+}
+@media (min-width: 768px) {
+  .loja .contorno {
+    -webkit-text-stroke-width: 3px;
+  }
+}
+
+/* Layer lines, like a real FDM print */
+.loja .camadas {
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 5px);
+}
+.loja .grade-mesa {
+  background-image: linear-gradient(rgba(255, 196, 0, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 196, 0, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ---------- Hero: CSS-only 3D print (no WebGL, very light) ---------- */
+.loja .cena-3d {
+  perspective: 1100px;
+}
+.loja .peca-3d {
+  position: relative;
+  width: var(--lado, 220px);
+  height: var(--lado, 220px);
+  transform-style: preserve-3d;
+  animation: loja-girar 18s linear infinite;
+}
+.loja .peca-3d > .face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0b0b0b;
+  background-color: #ffc400;
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 6px);
+  backface-visibility: visible;
+}
+.loja .peca-3d > .f1 { transform: translateZ(calc(var(--lado, 220px) / 2)); }
+.loja .peca-3d > .f2 { transform: rotateY(180deg) translateZ(calc(var(--lado, 220px) / 2)); background-color: #e6b000; }
+.loja .peca-3d > .f3 { transform: rotateY(90deg) translateZ(calc(var(--lado, 220px) / 2)); background-color: #f2ba00; }
+.loja .peca-3d > .f4 { transform: rotateY(-90deg) translateZ(calc(var(--lado, 220px) / 2)); background-color: #d9a600; }
+.loja .peca-3d > .f5 { transform: rotateX(90deg) translateZ(calc(var(--lado, 220px) / 2)); background-color: #ffd84d; }
+.loja .peca-3d > .f6 { transform: rotateX(-90deg) translateZ(calc(var(--lado, 220px) / 2)); background-color: #b38900; }
+
+.loja .bico {
+  animation: loja-bico 3.2s ease-in-out infinite alternate;
+}
+.loja .sombra-peca {
+  animation: loja-sombra 18s linear infinite;
+}
+.loja .flutuar {
+  animation: loja-flutuar 6s ease-in-out infinite;
+}
+
+@keyframes loja-girar {
+  from { transform: rotateX(-24deg) rotateY(0deg); }
+  to { transform: rotateX(-24deg) rotateY(360deg); }
+}
+@keyframes loja-bico {
+  from { transform: translateX(-60px); }
+  to { transform: translateX(60px); }
+}
+@keyframes loja-sombra {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.82); }
+}
+@keyframes loja-flutuar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes loja-entrar {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.loja .entrar {
+  animation: loja-entrar 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Drawer / dialog motion */
+@keyframes loja-subir {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.loja .subir {
+  animation: loja-subir 0.25s ease-out both;
+}
+
+/* Horizontal rails without a visible scrollbar */
+.loja .sem-barra {
+  scrollbar-width: none;
+}
+.loja .sem-barra::-webkit-scrollbar {
+  display: none;
+}
+
+/* Legal / long text */
+.loja .texto-longo p + p {
+  margin-top: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loja *,
+  .loja *::before,
+  .loja *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

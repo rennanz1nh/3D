@@ -110,3 +110,29 @@ html:not([data-theme="dark"]) .so-escuro {
 .v2-noscrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ===== LOJA (storefront, src/app/(loja)) — Prophecy Studio =====
+   Fixed palette (does not follow the admin html[data-theme]): black + yellow #FFC400.
+   Classes: bg-loja-bg, text-loja-ink, text-loja-muted, border-loja-line, bg-loja-card,
+   bg-loja-yellow, text-loja-sale, bg-loja-paper… Extra store styles live in src/app/(loja)/loja.css. */
+@theme {
+  --color-loja-bg: #0b0b0b;
+  --color-loja-card: #141414;
+  --color-loja-card-2: #1c1c1c;
+  --color-loja-line: #2a2a2a;
+  --color-loja-ink: #f6f3ec;
+  --color-loja-muted: #a7a196;
+  --color-loja-yellow: #ffc400;
+  --color-loja-yellow-2: #ffd84d;
+  --color-loja-black: #0b0b0b;
+  --color-loja-sale: #ff5a36;
+  --color-loja-good: #4ade80;
+  --color-loja-paper: #f3efe6;
+  --animate-loja-marquee: loja-marquee 38s linear infinite;
+  --animate-loja-marquee-rapido: loja-marquee 22s linear infinite;
+  @keyframes loja-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+/* ===== fim LOJA ===== */
