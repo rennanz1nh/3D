@@ -65,8 +65,11 @@ token do MCP da Vercel dá **403** em ler e escrever variável.
    **exatamente** os eventos `checkout.session.completed` e
    `checkout.session.async_payment_succeeded` (é o que
    `src/app/api/stripe/webhook/route.ts` trata). Depois copiar a `whsec_`.
-3. **Redeploy** depois disso: liga o checkout **e os 4 crons** de `vercel.json`,
-   que nunca rodaram. A dupla que faltava (`service_role` + `CRON_SECRET`) já está.
+3. **Redeploy** depois disso para ligar o checkout. Os **4 crons de `vercel.json`
+   já estão rodando** desde o deploy de `c62085c` (04/12 22:15 UTC): a primeira
+   linha de `prophecy_3d.cron_runs` (`id: 1`, job `pedidos-canais`) registrou
+   `status: "pulado"` com os cinco canais "desconectado" — comportamento correto
+   sem canal conectado. A dupla `service_role` + `CRON_SECRET` está validada.
 4. **Conferir a cobrança de verdade**: como as chaves são live, a primeira compra
    cobra cartão real. Validar que o pedido cai em `prophecy_3d.orders` e que o
    push chega (gatilho `notify_new_order`).
@@ -80,9 +83,13 @@ token do MCP da Vercel dá **403** em ler e escrever variável.
 
 ## Achados menores, ainda abertos
 
-- `GEMINI_API_KEY`, `ZERNIO_API_KEY` e `ZERNIO_PROFILE_ID` são lidas pelo código
-  mas **não estão** em `VARIAVEIS_SITE` (`src/lib/canais/info.ts`), então o
-  checklist de `/admin/canais` não avisa que faltam.
+- ~~`GEMINI_API_KEY`, `ZERNIO_API_KEY` e `ZERNIO_PROFILE_ID` fora do checklist~~
+  **RESOLVIDO** em `c62085c`: as três entraram em `VARIAVEIS_SITE`.
+  Correção de uma versão anterior deste documento: o checklist de variáveis é a
+  página **`/admin/configuracoes/integracoes`**, que é o único lugar que consome
+  `VARIAVEIS_SITE`. `/admin/canais` é outra tela (canais de venda); ela avisa
+  sobre `SUPABASE_SERVICE_ROLE_KEY` e `CRON_SECRET` e mostra os passos de cada
+  portal, mas não o checklist completo.
 - Uma credencial `mk_1TpJJs…` foi fornecida e **não foi identificada**. Não a
   configure em lugar nenhum sem saber o que é.
 - 404 em `/contact-us%5C` (2x) por URL malformada de crawler — inofensivo.
