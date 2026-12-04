@@ -191,6 +191,14 @@ export const VARIAVEIS_SITE: { grupo: string; vars: VarAmbiente[] }[] = [
       { nome: "ANTHROPIC_API_KEY", descricao: "Claude direto (sem ela usa o Vercel AI Gateway)", opcional: true },
       { nome: "CLAUDE_MODELO", descricao: "Modelo do Claude (padrão claude-opus-5-5)", opcional: true },
       { nome: "AI_GATEWAY_API_KEY", descricao: "Vercel AI Gateway fora da Vercel (na Vercel usa OIDC)", opcional: true },
+      { nome: "GEMINI_API_KEY", descricao: "Destrava as cenas com IA do Create 3D (ou GOOGLE_GEMINI_API_KEY)", opcional: true },
+    ],
+  },
+  {
+    grupo: "Redes sociais (Zernio)",
+    vars: [
+      { nome: "ZERNIO_API_KEY", descricao: "Chave da conta Zernio: publica e lê os posts das redes sociais" },
+      { nome: "ZERNIO_PROFILE_ID", descricao: "Restringe a lista de contas a um perfil do Zernio", opcional: true },
     ],
   },
   ...(["etsy", "amazon", "ebay", "tiktok", "walmart"] as CanalVenda[]).map((c) => ({ grupo: INFO_CANAIS[c].nome, vars: INFO_CANAIS[c].env })),
