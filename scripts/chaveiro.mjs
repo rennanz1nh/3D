@@ -9,10 +9,11 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { compactarStl, lerStl, medirStl } from "./lib/stl.mjs";
 
-const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MODELO = path.join(RAIZ, "catalogo/produtos/chaveiro-nome/arquivos/chaveiro-nome.scad");
 
 const argv = process.argv.slice(2);

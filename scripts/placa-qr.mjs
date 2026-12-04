@@ -14,11 +14,12 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import QRCode from "qrcode";
 import { compactarStl } from "./lib/stl.mjs";
 
-const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MODELO = path.join(RAIZ, "catalogo/produtos/placa-qr/arquivos/placa-qr.scad");
 
 function args() {
@@ -138,4 +139,4 @@ async function main() {
   console.log("Aponte a câmera do celular para o preview.png na tela ANTES de imprimir.");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

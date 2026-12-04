@@ -10,10 +10,11 @@
 // A senha nunca vai para o repositório: passe pela variável de ambiente.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const URL_SUPABASE = process.env.SUPABASE_URL ?? "https://wlynwymobvcwxjpozkqi.supabase.co";
 const CHAVE = process.env.SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_p00YODSRjdxePN09B3TBOQ_o6uNpsMd";
-const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGEM = path.join(RAIZ, "catalogo/produtos");
 const TIPOS = { stl: "model/stl", "3mf": "model/3mf", scad: "text/plain", txt: "text/plain", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", zip: "application/zip", gcode: "text/plain" };
 

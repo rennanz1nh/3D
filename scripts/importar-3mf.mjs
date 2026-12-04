@@ -11,9 +11,10 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { filamentoMaisProximo, lerBambu3mf } from "./lib/bambu3mf.mjs";
 
-const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const opt = (k) => {
   const i = argv.indexOf(`--${k}`);

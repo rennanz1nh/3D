@@ -5,8 +5,9 @@
 // not committed. Source code of OpenSCAD: https://github.com/openscad/openscad
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGEM = path.join(RAIZ, "node_modules/openscad-wasm/openscad.js");
 const DESTINO = path.join(RAIZ, "public/openscad");
 

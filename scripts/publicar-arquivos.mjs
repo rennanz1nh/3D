@@ -4,8 +4,9 @@
 // fallback when Supabase can't be reached. Runs before `dev` and `build`; public/catalogo is not committed.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const RAIZ = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGEM = path.join(RAIZ, "catalogo/produtos");
 const DESTINO = path.join(RAIZ, "public/catalogo");
 
