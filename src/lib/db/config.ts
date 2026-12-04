@@ -1,4 +1,4 @@
-/* Prophecy Studio store/admin data: Supabase project prophecy-cosmetic, schema "prophecy_3d"
+/* Prophecy Studio store/admin data: shared Supabase project (CRM - Cosmetic MKT), schema "prophecy_3d"
    (exposed to the Data API). Row Level Security decides who sees what:
    - anon (the storefront): published products, banners, site settings, approved reviews;
      may insert reviews, newsletter sign-ups and contact messages.

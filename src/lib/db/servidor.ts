@@ -28,14 +28,31 @@ export function dbPublico(): Db {
   return createClient(SUPABASE_URL, SUPABASE_CHAVE, { ...OPCOES_DB, auth: { persistSession: false } }) as unknown as Db;
 }
 
+/** The service_role key, ignoring a legacy key (JWT) issued for another project, e.g. the retired
+ *  prophecy-cosmetic project: that one would only produce "invalid JWT" errors here. */
+function chaveServico(): string | null {
+  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!chave) return null;
+  const partes = chave.split(".");
+  if (partes.length === 3) {
+    try {
+      const ref = JSON.parse(Buffer.from(partes[1], "base64url").toString("utf8"))?.ref;
+      if (ref && !SUPABASE_URL.includes(`${ref}.supabase.co`)) return null;
+    } catch {
+      /* not a JWT we can read: use it as is */
+    }
+  }
+  return chave;
+}
+
 /** service_role client: crons, webhooks, OAuth callbacks. Null when the key is not set on Vercel. */
 export function dbServico(): Db | null {
-  const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const chave = chaveServico();
   if (!chave) return null;
   return createClient(SUPABASE_URL, chave, { ...OPCOES_DB, auth: { persistSession: false } }) as unknown as Db;
 }
 
-export const servicoConfigurado = () => !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+export const servicoConfigurado = () => !!chaveServico();
 
 /** Logged-in user and whether they are a studio admin. */
 export async function usuarioAtual() {

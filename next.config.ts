@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
       { source: "/calculadora", destination: "/admin/calculadora", permanent: false },
     ];
   },
-  images: { remotePatterns: [{ protocol: "https", hostname: "wtsvvdyomltsmtxvafru.supabase.co" }] },
+  images: { remotePatterns: [{ protocol: "https", hostname: "wlynwymobvcwxjpozkqi.supabase.co" }] },
 };
 
 export default nextConfig;

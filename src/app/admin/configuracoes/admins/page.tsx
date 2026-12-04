@@ -35,7 +35,7 @@ export default async function AdminsPage() {
       <div className="rounded-xl border border-line bg-surface p-4">
         <h3 className="text-[14px] font-bold">Adicionar alguém</h3>
         <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[13px] leading-snug">
-          <li>A pessoa cria a conta (e-mail e senha) no Supabase Auth do projeto prophecy-cosmetic — em Authentication › Users › Add user, ou pelo convite.</li>
+          <li>A pessoa cria a conta (e-mail e senha) no Supabase Auth do projeto CRM - Cosmetic MKT (o mesmo login da Cosmetic) — em Authentication › Users › Add user, ou pelo convite.</li>
           <li>No SQL Editor do Supabase, rode o comando abaixo trocando o e-mail.</li>
           <li>Ela entra em /login. Sem a linha em prophecy_3d.admins, o painel mostra “Sem acesso”.</li>
         </ol>

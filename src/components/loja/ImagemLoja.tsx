@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-const HOST_PERMITIDO = "wtsvvdyomltsmtxvafru.supabase.co";
+const HOST_PERMITIDO = "wlynwymobvcwxjpozkqi.supabase.co";
 
 function otimizavel(src: string) {
   if (src.startsWith("/")) return true;

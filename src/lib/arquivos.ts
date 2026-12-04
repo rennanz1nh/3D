@@ -1,12 +1,19 @@
-/* Product files live in the Supabase Storage bucket "prophecy-3d" (project prophecy-cosmetic),
-   under produtos/<slug>/<caminho>, where <caminho> is "arquivos/..." or "fotos/...".
-   - list (public): public.p3d_listar_arquivos()
+/* Product files live in the Supabase Storage bucket "prophecy-3d" (project "CRM - Cosmetic MKT",
+   the one shared by every app, each in its own schema), under produtos/<slug>/<caminho>, where
+   <caminho> is "arquivos/..." or "fotos/...".
+   - list (public): prophecy_3d.p3d_listar_arquivos()
    - write (studio password): edge function "p3d-arquivos" (supabase/functions/p3d-arquivos)
    This module is pure and safe for the browser. */
 
 // Public by design (any browser gets them); writes are protected by the studio password.
-export const URL_SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://wtsvvdyomltsmtxvafru.supabase.co";
-export const CHAVE_PUBLICA = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_LAqlmazOjjHv3vYukBd8hw_ecHFjnok";
+// Env vars override them, except when they still point at the retired prophecy-cosmetic project.
+const PROJETO_ANTIGO = "wtsvvdyomltsmtxvafru";
+const URL_ENV = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const ENV_VALIDO = !!URL_ENV && !URL_ENV.includes(PROJETO_ANTIGO);
+export const URL_SUPABASE = ENV_VALIDO ? URL_ENV! : "https://wlynwymobvcwxjpozkqi.supabase.co";
+export const CHAVE_PUBLICA = (ENV_VALIDO && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) || "sb_publishable_p00YODSRjdxePN09B3TBOQ_o6uNpsMd";
+/** Schema of the studio inside the shared project (sent as Content-Profile/Accept-Profile). */
+export const SCHEMA_3D = "prophecy_3d";
 export const BUCKET = "prophecy-3d";
 
 export type TipoArquivo = "3mf" | "stl" | "step" | "scad" | "svg" | "outro";
