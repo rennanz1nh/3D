@@ -12,6 +12,9 @@ nenhuma chave: tudo já está nas variáveis da Vercel.
   (`prj_q18ICu5N4IPfhGXZ9YDCRqyOEy4R` / `team_IMfhq6UKlDGpDXLH347ki52P`).
 - Site no ar: https://prophecy-studio-sigma.vercel.app ("Sigma" é só esse alias,
   não é outro serviço).
+- **Dev: https://prophecy-studio-dev.vercel.app** — link único e fixo de teste.
+  Suba com `npm run subir-dev` (prévia na Vercel + alias). Nada de branch nova
+  nem de link novo a cada deploy; veja "Onde publicar" no CLAUDE.md.
 - Banco: Supabase **CRM - Cosmetic MKT** (`wlynwymobvcwxjpozkqi`), schema
   `prophecy_3d`. O projeto antigo `wtsvvdyomltsmtxvafru` foi **aposentado**.
 - Leia o `CLAUDE.md` antes de mexer: ele é obrigatório e está atualizado.
@@ -96,6 +99,7 @@ token do MCP da Vercel dá **403** em ler e escrever variável.
 
 ## Peça o OK do dono antes de
 
-Dar push (é deploy de produção), gravar qualquer chave de pagamento, redeploiar,
+Dar push (é deploy de produção), gravar qualquer chave de pagamento, redeploiar
+produção (subir para o dev fixo com `npm run subir-dev` é livre),
 apagar arquivo do bucket ou linha do banco, e commitar. Nada disso está
 pré-aprovado por este documento.

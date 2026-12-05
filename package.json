@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "validar": "vitest run src/lib/catalogo.test.ts",
+    "subir-dev": "node scripts/subir-dev.mjs",
     "importar-3mf": "node scripts/importar-3mf.mjs",
     "chaveiro": "node scripts/chaveiro.mjs",
     "predev": "node scripts/publicar-arquivos.mjs && node scripts/preparar-openscad.mjs",
