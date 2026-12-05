@@ -6,7 +6,7 @@ import { gerarCenaIA } from "@/app/admin/create/acoes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ARTES, FORMATOS, mover, TITULO_ARTE, type ArteProjeto, type TipoArte } from "@/lib/create/artes";
+import { ARTES, ARTES_ESTEIRA, FORMATOS, mover, TITULO_ARTE, type ArteProjeto, type TipoArte } from "@/lib/create/artes";
 import { CENAS, type TipoCena } from "@/lib/create/produto";
 import { briefVazio, TOTAL_SLOTS, type BriefEsteira } from "@/lib/create/esteira";
 import { PainelArtes } from "../artes/PainelArtes";
@@ -68,6 +68,9 @@ export function PassoArtes({
     larguraMm: textos.larguraMm,
     alturaMm: textos.alturaMm,
     destaques,
+    tipoPeca: textos.tipoPeca,
+    usos: textos.usos,
+    selos: textos.selos,
     slogan,
     presente,
     preco: textos.preco,
@@ -87,12 +90,12 @@ export function PassoArtes({
     if (!foto) return;
     setErro("");
     const id = await garantirId();
-    setGerando({ feitas: 0, total: ARTES.length });
+    setGerando({ feitas: 0, total: ARTES_ESTEIRA.length });
     try {
       const novas: ArteProjeto[] = [];
-      for (const a of ARTES) {
+      for (const a of ARTES_ESTEIRA) {
         novas.push(await renderizar(a.tipo, id));
-        setGerando({ feitas: novas.length, total: ARTES.length });
+        setGerando({ feitas: novas.length, total: ARTES_ESTEIRA.length });
       }
       // Template arts are replaced; AI scenes and uploaded pictures stay at the end.
       aoMudar((atual) => [...novas, ...atual.filter((x) => !ARTES.some((a) => a.tipo === x.tipo))]);

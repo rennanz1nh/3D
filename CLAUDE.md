@@ -22,6 +22,9 @@
 - **Nunca** crie branch nova, nem um endereço novo de prévia, nem mande o link `...-<hash>-...` que o
   CLI imprime: o dono trabalha com um link só. Se precisar de outro nome, troque o alias no script
   (ou `P3D_DEV_ALIAS`), não crie um segundo.
+- O **`.vercelignore`** tira do pacote o `.next` local (sem ele o `--archive=tgz` empacota ~700 MB e
+  o deploy trava). Cuidado: padrão sem barra casa com qualquer pasta de mesmo nome — `pedidos` pegaria
+  `src/components/admin/pedidos/`; pastas da raiz vão com `/` na frente.
 - **Produção**: `https://prophecy-studio-sigma.vercel.app`, só com o OK do dono. Lembre que **push na
   branch `claude/dazzling-turing-k2nlaq` dispara deploy de produção** — então subir para dev é o
   `npm run subir-dev`, não `git push`.
@@ -33,7 +36,43 @@
 - **Página do produto** (`/admin/produtos/[id]`) tem 4 abas internas no `FormProduto`: **Produto** (todos os cards de antes, intactos), **Especificações** (`AbaSpecs`), **HTML** (`AbaHtml`) e **7 artes** (`PainelArtes`). O botão **Completar com IA** manda a foto (visão) para `analisarProdutoIA` e preenche só o que está em branco — medidas, peso, preço, estoque e licença continuam manuais (`src/lib/admin/produto-ia.ts`).
 - **Especificações**: catálogo em `src/lib/loja/specs.ts` (campo por campo, com as lojas que pedem cada um). Loja sem conexão em `/admin/canais` fica **cinza e travada** e não conta como pendência (`campoBloqueado`, `prontidao`); os valores ficam em `store_products.marketplace_specs.valores` e os campos com `campo` escrevem na própria coluna do produto. `commercial_name` é o título dos marketplaces.
 - **HTML**: `src/lib/loja/html.ts` + `html-modelo.ts` + `paleta.ts` montam a descrição rica (só tabelas e estilo inline: é o que eBay/Amazon aceitam), paleta tirada da foto; salva em `html_description` / `html_settings`.
-- **7 artes**: `src/lib/create/esteira.ts` define os 7 slots, o prompt em inglês e as notas de cada um. `PainelArtes` (`src/components/admin/artes/`) é compartilhado pela página do produto e pela esteira do Create; cada slot sai do **template** (canvas, números exatos) ou da **IA**. As artes de um produto ficam no `create_projects` ligado a ele (`product_id`, `src/components/admin/produtos/artes-projeto.ts`), então o produto aparece na lista de projetos do Create, e o que é aprovado entra nas fotos do produto.
+- **7 artes (carrossel de marketplace, não cartaz da marca)**: `src/lib/create/esteira.ts` define os
+  slots, o prompt em inglês e as notas. `SLOTS` são as 7 do anúncio, nesta ordem: **capa** (só a peça,
+  fundo transparente quando o recorte funciona e branco quando não, **sem texto e sem logo** — regra da
+  imagem principal da Amazon; sai em PNG, `arquivoDaArte`), **uso**, **casos** (um painel por forma de
+  usar), **medidas** (cotas em cm + in), **detalhes** (chamadas numeradas com os destaques), **cores** e
+  **presente** ("o que você recebe"). Da 2ª em diante a marca entra só como o símbolo pequeno no canto
+  inferior direito (`marcaCanto`). `SLOTS_EXTRA` (oferta, post, story) é para a nossa loja e as redes:
+  Amazon e Walmart proíbem preço na imagem, então `imagensParaLoja` deixa esses três de fora.
+  Os prompts entendem o **tipo de peça**: `FAMILIAS`/`familiaDoBrief`/`usosDoBrief` traduzem
+  "Controller Holder" em controles encaixados, mesa de gamer e nicho de TV; "Planter" em planta e
+  janela. As formas de uso vêm do campo **Formas de uso** (`use_cases`, aba Especificações) e, em
+  branco, da família do tipo. `item_type`, `room` e `use_cases` têm `S()` para nunca travarem por falta
+  de loja conectada. `PainelArtes` (`src/components/admin/artes/`) é compartilhado pela página do
+  produto e pela esteira do Create e mostra as duas listas; cada slot sai do **template** (canvas,
+  números exatos), do **Magnific** ou da **IA (Gemini)**. As artes de um produto ficam no `create_projects` ligado a ele
+  (`product_id`, `src/components/admin/produtos/artes-projeto.ts`), então o produto aparece na lista de
+  projetos do Create, e o que é aprovado entra nas fotos do produto.
+- **Pessoa nas artes**: `FAMILIAS[].pessoa` diz, por tipo de peça, que pessoa vende aquela peça (mãos
+  encaixando o controle no porta-controles, mão segurando as chaves no chaveiro); vaso e luminária vão
+  sem gente. `pessoaDoBrief` decide, e o dono manda pelo campo **Pessoa nas artes** (`art_person`, aba
+  Especificações) ou pelo seletor no topo do painel (automático / sim / não). Capa, medidas, detalhes e
+  cores **nunca** levam gente (`semGente` no prompt); uso, post e story levam quando faz sentido; em
+  `casos` só um painel tem gente. Nada de rosto em close.
+- **Magnific** (mesma tecnologia do Cosmetic Marketplace, portada em `src/lib/create/magnific/`): é
+  falado por **MCP** (`https://mcp.magnific.com`, SDK `@modelcontextprotocol/client`) com OAuth
+  (registro dinâmico + PKCE + `offline_access`). Modelos em `catalogo.ts` (Nano Banana Pro / 2 /
+  Nano Banana / Lite; padrão Nano Banana 2); `servico.ts` confere o custo (`simulate_cost`) contra o
+  saldo (`account_balance`), sobe a foto do produto como referência (`creations_upload_image`), gera
+  (`images_generate`) e espera a criação ficar pronta. Tudo cai na pasta **Prophecy Studios 3D** da
+  conta. Os tokens ficam em `prophecy_3d.magnific_connection` (uma linha, `id = 1`, RLS ligada e
+  **revogada para anon/authenticated**, com `grant select, insert, update … to service_role`, que
+  tabela nova não ganha sozinha: só o `service_role` lê, por `dbServico`) — nunca no
+  repositório. Conectar/desconectar/saldo em **`/admin/create/magnific`** (rotas
+  `/api/create/magnific/{conectar,retorno,saldo}`). A ação `gerarArteIA` recebe `motor`
+  (`"magnific" | "ia"`), baixa o resultado e salva no bucket (`create/<projeto>/mag-<tipo>-*`), e
+  devolve quantos créditos custou (o painel soma). As páginas do produto e `/admin/create` têm
+  `maxDuration = 300`: o Magnific pode levar minutos.
 - Dentro do Create, a aba do estúdio livre chama **Create Post Social Media**.
 
 ## Loja + painel (clone do Cosmetic Marketplace)
@@ -49,7 +88,13 @@
     - `dbServico`: service role; precisa de `SUPABASE_SERVICE_ROLE_KEY` e é usado por crons, webhooks e OAuth.
   - Os tipos das tabelas ficam em `src/lib/loja/tipos.ts`. O Cosmetic fica no projeto dele (CRM - Cosmetic MKT): nunca misture contas, dados nem tokens.
 - **Notificações** (mesmo modelo do Cosmetic): o gatilho `prophecy_3d.notify_new_order()` em `orders` manda push pelo ntfy (`pg_net`) usando os modelos de `push_notifications`. O tópico fica em `notification_settings`. Contato e avaliações também avisam, por `enviar_push`. `retry_order_alerts()` é chamado pelo cron.
-- **Fotos da loja** no bucket `prophecy-3d`, nas pastas `loja/`, `create/` e `social/`: admins logados enviam direto, pela política de storage.
+- **Fotos da loja** no bucket `prophecy-3d`, nas pastas `loja/`, `create/` e `social/`: admins logados enviam direto, pelas políticas de storage.
+  São quatro em `storage.objects`, todas para `authenticated` e todas com `prophecy_3d.is_admin()`:
+  `p3d_admin_envia_loja` (insert), `p3d_admin_atualiza_loja` (update), `p3d_admin_apaga_loja` (delete) e
+  `p3d_admin_le_bucket` (**select**, no bucket inteiro). A de select é obrigatória mesmo sendo bucket
+  público: o bucket público só libera o download anônimo, e o storage-api grava com
+  `insert ... on conflict do update ... returning *`, que o Postgres só aceita se as políticas de select
+  também passarem — sem ela o envio quebra com "new row violates row-level security policy".
 
 - Depois de adicionar arquivos em `catalogo/produtos/<slug>/`, rode `P3D_SENHA='…' npm run enviar-arquivos` (só manda o que mudou). `scripts/publicar-arquivos.mjs` copia a pasta para `public/catalogo/` antes de `dev`/`build`, só como reserva se o Supabase cair.
 - Geradores (`scripts/placa-qr.mjs`, `scripts/chaveiro.mjs`) usam OpenSCAD 2021 e gravam em `pedidos/` (fora do git: dados de cliente).

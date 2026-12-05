@@ -8,8 +8,14 @@ import { BUCKET, URL_SUPABASE } from "@/lib/arquivos";
 import { dbSessao, usuarioAtual } from "@/lib/db/servidor";
 import { gerarObjeto } from "@/lib/ia";
 import { gerarImagemGemini, imagemIAConfigurada } from "@/lib/create/imagem-ia";
-import { briefVazio, planoDoSlot, SLOT_POR_TIPO, type BriefEsteira } from "@/lib/create/esteira";
+import { briefVazio, planoDoSlot, SLOT_POR_TIPO, type BriefEsteira, type Motor } from "@/lib/create/esteira";
 import type { TipoArte } from "@/lib/create/artes";
+import { MODELO_MAGNIFIC_PADRAO, modeloMagnific } from "@/lib/create/magnific/catalogo";
+import { lojaConexao } from "@/lib/create/magnific/loja";
+import { comMagnific, MagnificDesconectado } from "@/lib/create/magnific/mcp";
+import { magnificConectado, provedorAtual } from "@/lib/create/magnific/rotas";
+import { ErroMagnific } from "@/lib/create/magnific/resultado";
+import { gerarImagemMagnific, SemCreditos } from "@/lib/create/magnific/servico";
 import { analiseSchema, normalizarAnalise, promptAnalise, SYSTEM_ANALISE, type AnaliseProduto, type ContextoAnalise } from "@/lib/admin/produto-ia";
 
 async function exigirAdmin() {
@@ -62,7 +68,7 @@ export async function analisarProdutoIA({ imagem, contexto }: { imagem?: string;
 
 // ── The 7 arts: the AI engine of one slot ──────────────────────────────────────────────────
 
-export type RespostaArte = { ok: true; url: string; prompt: string } | { ok: false; erro: string };
+export type RespostaArte = { ok: true; url: string; prompt: string; creditos?: number } | { ok: false; erro: string };
 
 /** Everything the prompts need, cleaned up: the client sends the product's own fields. */
 function limparBrief(b: Partial<BriefEsteira> | undefined): BriefEsteira {
@@ -80,6 +86,8 @@ function limparBrief(b: Partial<BriefEsteira> | undefined): BriefEsteira {
     destaques: lista(b?.destaques, 6, 160),
     selos: lista(b?.selos, 8, 60),
     diferenciais: lista(b?.diferenciais, 6, 80),
+    usos: lista(b?.usos, 6, 120),
+    comPessoa: typeof b?.comPessoa === "boolean" ? b.comPessoa : null,
     perfeitoPara: lista(b?.perfeitoPara, 6, 80),
     ambientes: lista(b?.ambientes, 4, 60),
     tema: txt(b?.tema, 60),
@@ -94,35 +102,75 @@ function limparBrief(b: Partial<BriefEsteira> | undefined): BriefEsteira {
   };
 }
 
+/** Salva os bytes de uma arte no bucket do estúdio e devolve o link público. */
+async function salvarArte(projetoId: string, nome: string, bytes: Uint8Array, tipoMime: string): Promise<{ ok: true; url: string } | { ok: false; erro: string }> {
+  const ext = tipoMime.includes("jpeg") ? "jpg" : tipoMime.includes("webp") ? "webp" : "png";
+  const caminho = `create/${projetoId}/${nome}-${Date.now().toString(36)}.${ext}`;
+  const db = await dbSessao();
+  const up = await db.storage.from(BUCKET).upload(caminho, bytes, { contentType: tipoMime, upsert: true });
+  if (up.error) return { ok: false, erro: `Não foi possível salvar a imagem: ${up.error.message}` };
+  return { ok: true, url: db.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl };
+}
+
+/** True quando a conta do Magnific está conectada (o painel usa para ligar o motor). */
+export async function magnificPronto(): Promise<boolean> {
+  await exigirAdmin();
+  return magnificConectado();
+}
+
+/** O Magnific desenha a arte a partir da foto do produto (referência) e do nosso prompt. */
+async function arteComMagnific(pedido: { projetoId: string; fotoUrl: string; tipo: TipoArte; prompt: string; formato: "listing" | "ig" | "story"; modeloId?: string }): Promise<RespostaArte> {
+  const modelo = modeloMagnific(pedido.modeloId || MODELO_MAGNIFIC_PADRAO);
+  try {
+    const provedor = await provedorAtual();
+    const feita = await comMagnific(provedor, (chamar) =>
+      gerarImagemMagnific(chamar, lojaConexao, { modeloId: modelo.id, prompt: pedido.prompt, formato: pedido.formato, fotos: [pedido.fotoUrl] })
+    );
+    const baixada = await fetch(feita.url, { cache: "no-store", signal: AbortSignal.timeout(60_000) }).catch(() => null);
+    if (!baixada?.ok) return { ok: false, erro: "O Magnific fez a arte, mas não foi possível baixá-la. Veja em Create › Magnific." };
+    const bytes = new Uint8Array(await baixada.arrayBuffer());
+    const salva = await salvarArte(pedido.projetoId, `mag-${pedido.tipo}`, bytes, baixada.headers.get("content-type")?.split(";")[0] || "image/png");
+    if (!salva.ok) return salva;
+    return { ok: true, url: salva.url, prompt: pedido.prompt, creditos: feita.creditos };
+  } catch (e) {
+    if (e instanceof MagnificDesconectado || e instanceof SemCreditos || e instanceof ErroMagnific) return { ok: false, erro: e.message };
+    console.error("[artes/magnific]", e);
+    return { ok: false, erro: "Não foi possível falar com o Magnific agora. Tente de novo em instantes." };
+  }
+}
+
 /**
- * One slot of the pipeline drawn by the image model from the product photo. The prompt comes from
- * our own lib (src/lib/create/esteira.ts); `extra` is a note the owner adds in the panel.
+ * One slot of the pipeline drawn by an image model from the product photo. The prompt comes from
+ * our own lib (src/lib/create/esteira.ts); `extra` is a note the owner adds in the panel. `motor`
+ * picks who draws: "magnific" (Nano Banana, créditos da conta) or "ia" (Gemini direto).
  * The image lands in the bucket under create/<projeto>/ and the panel saves the project row.
  */
-export async function gerarArteIA({ projetoId, fotoUrl, tipo, brief, extra }: { projetoId: string; fotoUrl: string; tipo: TipoArte; brief?: Partial<BriefEsteira>; extra?: string }): Promise<RespostaArte> {
+export async function gerarArteIA({ projetoId, fotoUrl, tipo, brief, extra, motor = "ia", modeloId }: { projetoId: string; fotoUrl: string; tipo: TipoArte; brief?: Partial<BriefEsteira>; extra?: string; motor?: Motor; modeloId?: string }): Promise<RespostaArte> {
   await exigirAdmin();
-  if (!imagemIAConfigurada()) return { ok: false, erro: "As artes com IA precisam de GEMINI_API_KEY nas variáveis da Vercel." };
   if (!UUID.test(projetoId)) return { ok: false, erro: "Projeto inválido." };
   const slot = SLOT_POR_TIPO.get(tipo);
   if (!slot) return { ok: false, erro: "Arte desconhecida." };
-  if (!slot.motores.includes("ia")) return { ok: false, erro: `“${slot.titulo}” é desenhada pelo template (a IA erra números e cotas).` };
+  if (motor === "template") return { ok: false, erro: "O template é desenhado no navegador." };
+  if (!slot.motores.includes(motor)) return { ok: false, erro: `“${slot.titulo}” é desenhada pelo template (a IA erra números e cotas).` };
   if (!fotoUrl.startsWith(PREFIXO_PUBLICO)) return { ok: false, erro: "A foto precisa estar no bucket do estúdio (envie a foto do produto primeiro)." };
 
+  const plano = planoDoSlot(tipo, limparBrief(brief));
+  const nota = txt(extra, 500);
+  const prompt = `${plano.prompt}${nota ? ` ${nota}` : ""}
+
+Avoid: ${plano.negativo}`;
+
+  if (motor === "magnific") return arteComMagnific({ projetoId, fotoUrl, tipo, prompt, formato: slot.formato, modeloId });
+
+  if (!imagemIAConfigurada()) return { ok: false, erro: "As artes com IA precisam de GEMINI_API_KEY nas variáveis da Vercel." };
   const foto = await fetch(fotoUrl, { cache: "no-store", signal: AbortSignal.timeout(20_000) }).catch(() => null);
   if (!foto?.ok) return { ok: false, erro: "Não foi possível baixar a foto do produto." };
   const bytes = new Uint8Array(await foto.arrayBuffer());
   const tipoFoto = foto.headers.get("content-type")?.split(";")[0] || "image/jpeg";
 
-  const plano = planoDoSlot(tipo, limparBrief(brief));
-  const nota = txt(extra, 500);
-  const prompt = `${plano.prompt}${nota ? ` ${nota}` : ""}\n\nAvoid: ${plano.negativo}`;
   const r = await gerarImagemGemini(prompt, { bytes, tipo: tipoFoto }, slot.formato === "story" ? "9:16" : "1:1");
   if (!r.ok) return r;
-
-  const ext = r.tipo.includes("jpeg") ? "jpg" : r.tipo.includes("webp") ? "webp" : "png";
-  const caminho = `create/${projetoId}/ia-${tipo}-${Date.now().toString(36)}.${ext}`;
-  const db = await dbSessao();
-  const up = await db.storage.from(BUCKET).upload(caminho, r.bytes, { contentType: r.tipo, upsert: true });
-  if (up.error) return { ok: false, erro: `Não foi possível salvar a imagem: ${up.error.message}` };
-  return { ok: true, url: db.storage.from(BUCKET).getPublicUrl(caminho).data.publicUrl, prompt };
+  const salva = await salvarArte(projetoId, `ia-${tipo}`, r.bytes, r.tipo);
+  if (!salva.ok) return salva;
+  return { ok: true, url: salva.url, prompt };
 }

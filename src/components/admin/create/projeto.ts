@@ -3,6 +3,7 @@
 import { dbNavegador } from "@/lib/db/cliente";
 import { dadosDoJson, dadosVazios, type DadosFonte } from "@/lib/create/campos";
 import { copyDoJson, copyVazio, type CopyProjeto } from "@/lib/create/copy";
+import { briefDoJson, copyComBrief, dadosComBrief, type BriefEsteira } from "@/lib/create/esteira";
 import type { ArteProjeto } from "@/lib/create/artes";
 import type { ProjetoCreate } from "@/lib/loja/tipos";
 
@@ -19,9 +20,11 @@ export type EstadoEsteira = {
   copy: CopyProjeto;
   productId: string | null;
   ajustes: AjustesArte;
+  /** Brief of the product this project was born from (source_data._brief), kept as it is. */
+  brief: BriefEsteira | null;
 };
 
-export const estadoInicial = (): EstadoEsteira => ({ id: null, dados: dadosVazios(), fotoUrl: null, artes: [], copy: copyVazio(), productId: null, ajustes: { ...AJUSTES_PADRAO } });
+export const estadoInicial = (): EstadoEsteira => ({ id: null, dados: dadosVazios(), fotoUrl: null, artes: [], copy: copyVazio(), productId: null, ajustes: { ...AJUSTES_PADRAO }, brief: null });
 
 /** Project progress, saved in create_projects.status. */
 export function statusDoEstado(e: EstadoEsteira) {
@@ -38,7 +41,8 @@ export function linhaDoEstado(e: EstadoEsteira) {
   return {
     title: e.dados.nome.trim() || e.copy.titulo.trim() || "Projeto sem nome",
     source_url: e.dados.url || null,
-    source_data: { ...e.dados, _ajustes: e.ajustes },
+    // O brief do produto volta inteiro: salvar aqui não pode apagar o que veio da página do produto.
+    source_data: { ...e.dados, _ajustes: e.ajustes, ...(e.brief ? { _brief: e.brief } : {}) },
     base_image: e.fotoUrl,
     arts: e.artes,
     copy: e.copy,
@@ -51,14 +55,17 @@ export function linhaDoEstado(e: EstadoEsteira) {
 export function estadoDaLinha(p: ProjetoCreate): EstadoEsteira {
   const sd = (p.source_data ?? {}) as Record<string, unknown>;
   const aj = (sd._ajustes ?? {}) as Partial<AjustesArte>;
+  // Projeto nascido na página de um produto: os campos vêm do brief (nome, preço, medidas, frases).
+  const brief = briefDoJson(sd);
   return {
     id: p.id,
-    dados: dadosDoJson(sd, p.source_url ?? ""),
+    dados: dadosComBrief(dadosDoJson(sd, p.source_url ?? ""), brief),
     fotoUrl: p.base_image,
     artes: Array.isArray(p.arts) ? (p.arts as ArteProjeto[]).filter((a) => a && typeof a.url === "string") : [],
-    copy: copyDoJson(p.copy),
+    copy: copyComBrief(copyDoJson(p.copy), brief),
     productId: p.product_id,
-    ajustes: { ...AJUSTES_PADRAO, ...aj },
+    ajustes: { ...AJUSTES_PADRAO, ...aj, handle: aj.handle || brief?.handle || "" },
+    brief,
   };
 }
 

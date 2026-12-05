@@ -8,6 +8,7 @@ import { dbNavegador } from "@/lib/db/cliente";
 import type { ArteProjeto } from "@/lib/create/artes";
 import type { DadosFonte } from "@/lib/create/campos";
 import type { CopyProjeto } from "@/lib/create/copy";
+import { usosDoBrief } from "@/lib/create/esteira";
 import type { ParamsPreco } from "@/lib/create/preco";
 import type { ProdutoLoja } from "@/lib/loja/tipos";
 import { Aviso } from "./bits";
@@ -215,6 +216,10 @@ export function EsteiraCreate({ projetoId, ia, preco }: { projetoId: string | nu
     profundidadeMm: estado.dados.profundidadeMm,
     alturaMm: estado.dados.alturaMm,
     material: estado.dados.material,
+    tipoPeca: estado.brief?.tipoPeca ?? "",
+    usos: estado.brief ? usosDoBrief(estado.brief) : [],
+    destaques: estado.copy.bullets,
+    selos: estado.brief?.selos ?? [],
     handle: estado.ajustes.handle,
   };
 

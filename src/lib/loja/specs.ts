@@ -141,7 +141,8 @@ export const CUIDADOS_PADRAO = [
 export const TIPOS_PECA = [
   "Figurine", "Bust", "Articulated Toy", "Fidget Toy", "Puzzle", "Keychain", "Planter", "Vase", "Organizer", "Desk Accessory",
   "Sign", "Wall Art", "Lamp / Light", "Box / Container", "Holder / Stand", "Hook / Bracket", "Tool / Jig", "Replacement Part",
-  "Ornament", "Cosplay Prop", "Game Accessory", "Other",
+  "Ornament", "Cosplay Prop", "Game Accessory", "Controller Holder", "Headphone Stand", "Phone / Tablet Stand", "Cable Organizer",
+  "Coaster / Mat", "Other",
 ];
 export const ESTILOS = ["Modern", "Minimalist", "Geometric / Low Poly", "Fantasy", "Sci-Fi", "Cute / Kawaii", "Industrial", "Rustic", "Art Deco", "Novelty", "Realistic"];
 export const OCASIOES = ["Everyday", "Birthday", "Christmas", "Halloween", "Valentine's Day", "Mother's Day", "Father's Day", "Graduation", "Wedding", "Housewarming", "Anniversary"];
@@ -186,13 +187,15 @@ export const CAMPOS_SPEC: CampoSpec[] = [
   { key: "benefits", rotulo: "Benefícios (Amazon)", grupo: "conteudo", tipo: "lista", usos: [A(false, "product_benefit")], derivar: (p) => linhas(p.highlights).map((h) => h.split(/\s+[–-]\s+/)[0]).slice(0, 5) },
   { key: "care", rotulo: "Cuidados com a peça (EN)", grupo: "conteudo", tipo: "area", usos: [W(false, "instructions"), A(false, "directions"), E(false, "Care Instructions"), K(), S()], derivar: () => CUIDADOS_PADRAO.join("\n"), dica: "Entra no HTML do anúncio como “Care”." },
   { key: "perfect_for", rotulo: "Perfeito para (EN)", grupo: "conteudo", tipo: "lista", usos: [S()], dica: "Um por linha (ex.: Desk decor, Gift for gamers). Vira a seção “Perfect For” do HTML e a arte de presente." },
+  { key: "use_cases", rotulo: "Formas de uso (artes, EN)", grupo: "conteudo", tipo: "lista", usos: [S()], dica: "Uma por linha, do jeito que o comprador usa (ex.: Holds two controllers, Mounts on the desk edge, Fits Xbox and PS5 pads). São as legendas da arte de casos de uso e a cena que a IA desenha. Em branco, a esteira usa as formas de uso do tipo de peça." },
+  { key: "art_person", rotulo: "Pessoa nas artes (IA)", grupo: "conteudo", tipo: "simnao", usos: [S()], dica: "Mostrar alguém usando a peça nas artes feitas por IA (mão encaixando o controle, mão segurando o chaveiro). Em branco, a esteira decide pelo tipo de peça e não gasta imagem com gente onde não faz sentido." },
   { key: "seals", rotulo: "Selos (artes)", grupo: "conteudo", tipo: "chips", opcoes: SELOS, usos: [S()], dica: "Só marque o que é verdade. Aparece na arte de benefícios da esteira.", derivar: (p) => (p.made_to_order ? ["Made in USA", "Made to Order"] : ["Made in USA"]) },
   { key: "differentials", rotulo: "Diferenciais vs. outras lojas (artes)", grupo: "conteudo", tipo: "lista", usos: [S()], dica: "Um por linha, curto e verdadeiro (ex.: Printed in the USA, Custom colors, Reinforced walls). Vira a arte comparativa." },
   { key: "slogan", rotulo: "Frase principal (artes, EN)", grupo: "conteudo", tipo: "texto", usos: [S()], exemplo: "Meet your new desk buddy" },
   { key: "gift_line", rotulo: "Frase de presente (artes, EN)", grupo: "conteudo", tipo: "texto", usos: [S()], exemplo: "The perfect gift for dragon lovers" },
 
   // ── Características da peça ──
-  { key: "item_type", rotulo: "Tipo de peça", grupo: "peca", tipo: "selecao", opcoes: TIPOS_PECA, usos: [W(true, "productType"), A(false, "item_type_name"), E(false, "Type"), T(), K(true)] },
+  { key: "item_type", rotulo: "Tipo de peça", grupo: "peca", tipo: "selecao", opcoes: TIPOS_PECA, usos: [W(true, "productType"), A(false, "item_type_name"), E(false, "Type"), T(), K(true), S()], dica: "É o que a esteira de artes usa para entender a peça: “Controller holder” traz controles de videogame nas cenas, “Planter” traz planta e janela." },
   { key: "theme", rotulo: "Tema", grupo: "peca", tipo: "texto", exemplo: "Dragons, Space, Botanical", usos: [A(false, "theme"), E(false, "Theme"), T(), K()] },
   { key: "style", rotulo: "Estilo", grupo: "peca", tipo: "selecao", opcoes: ESTILOS, usos: [A(false, "style"), E(false, "Style"), G(false, "pattern")] },
   { key: "color", rotulo: "Cores", grupo: "peca", tipo: "lista", campo: "colors", usos: [W(true, "color"), A(true, "color"), E(true, "Color"), G(true, "color"), K()], dica: "Como o comprador vê (Black, Silk Gold). Vem das Cores da aba Produto." },
@@ -201,7 +204,7 @@ export const CAMPOS_SPEC: CampoSpec[] = [
   { key: "audience", rotulo: "Público", grupo: "peca", tipo: "selecao", opcoes: PUBLICOS, usos: [A(false, "target_audience_keyword"), E(false, "Gender"), G(false, "gender")], derivar: () => "Unisex" },
   { key: "age_range", rotulo: "Faixa de idade", grupo: "peca", tipo: "selecao", opcoes: FAIXAS_IDADE, usos: [A(false, "manufacturer_minimum_age"), K(), W()], dica: "Peça pequena ou com peças soltas não é brinquedo para menores de 3 anos." },
   { key: "occasion", rotulo: "Ocasião", grupo: "peca", tipo: "chips", opcoes: OCASIOES, usos: [A(false, "occasion_type"), E(false, "Occasion"), T(false, "occasion")] },
-  { key: "room", rotulo: "Ambiente", grupo: "peca", tipo: "chips", opcoes: AMBIENTES, usos: [A(false, "room_type"), E(false, "Room")] },
+  { key: "room", rotulo: "Ambiente", grupo: "peca", tipo: "chips", opcoes: AMBIENTES, usos: [A(false, "room_type"), E(false, "Room"), S()], dica: "Onde a peça fica. A esteira usa o primeiro como cena das artes de uso." },
   { key: "assembly", rotulo: "Precisa montar?", grupo: "peca", tipo: "simnao", usos: [A(false, "assembly_required"), E(), W()], derivar: () => "No" },
   { key: "articulated", rotulo: "Articulado / print-in-place", grupo: "peca", tipo: "simnao", usos: [S(), E(false, "Features")] },
   { key: "personalizable", rotulo: "Aceita personalização (nome, cor)", grupo: "peca", tipo: "simnao", usos: [T(false, "personalization"), E(), S()] },

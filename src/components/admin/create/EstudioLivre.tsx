@@ -11,7 +11,7 @@ import { desenharArte, formatoDaArte, type TextosArte } from "./desenhar-artes";
 import { baixarBlob, carregarImagem, enviarArquivo, paraBlob, recortarFundo } from "./imagens";
 import { handleDaLoja } from "./projeto";
 
-const TEXTOS: TextosArte = { nome: "", slogan: "", presente: "", preco: null, precoPromo: null, cores: [], diasProducao: 3, larguraMm: null, profundidadeMm: null, alturaMm: null, material: "PLA", handle: "" };
+const TEXTOS: TextosArte = { nome: "", slogan: "", presente: "", preco: null, precoPromo: null, cores: [], diasProducao: 3, larguraMm: null, profundidadeMm: null, alturaMm: null, material: "PLA", tipoPeca: "", usos: [], destaques: [], selos: [], handle: "" };
 
 /** One art from any photo with the same templates as the Esteira (nothing is saved unless you ask). */
 export function EstudioLivre() {

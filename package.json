@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.15.0",
+    "@modelcontextprotocol/client": "^2.4.0",
     "@radix-ui/react-label": "^2.1.17",
     "@radix-ui/react-select": "^2.4.1",
     "@radix-ui/react-slot": "^1.5.0",
@@ -26,6 +27,7 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.108.1",
+    "@toon-format/toon": "^4.4.0",
     "ai": "^7.0.184",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

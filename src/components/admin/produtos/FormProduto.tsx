@@ -850,8 +850,10 @@ export function FormProduto({
               <Badge variant={artesAprovadas ? "good" : "outline"}>{artesAprovadas} aprovada(s)</Badge>
             </div>
             <p className="mb-3 text-[12.5px] text-muted">
-              As mesmas {TOTAL_SLOTS} artes da esteira do Create, feitas a partir da foto deste produto: capa, medidas, cores, presente, oferta, post e story. Cada uma sai do
-              template (números exatos, cara da marca) ou da IA. O que você aprovar entra nas fotos do produto e aparece no projeto deste produto dentro do Create.
+              O carrossel do anúncio, feito a partir da foto deste produto: principal (só a peça, fundo limpo, sem logo), em uso, casos de uso, medidas, detalhes,
+              cores e o que você recebe. Da 2ª em diante entra só a marca pequena no canto. Cada uma sai do template (números exatos) ou da IA, que entende o tipo de
+              peça — um porta-controles sai com controles encaixados. Preço, post e story ficam nos extras, fora do marketplace. O que você aprovar entra nas fotos do
+              produto e aparece no projeto deste produto dentro do Create.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => setPainel(true)} disabled={!r.id}>

@@ -1,0 +1,9 @@
+# O que nunca precisa subir para o build da Vercel (ela builda o projeto lá).
+# Sem isso o `vercel deploy --archive=tgz` empacota os ~700 MB do .next local e trava.
+# Atenção: padrão sem barra casa com QUALQUER pasta de mesmo nome (pedidos pegaria
+# src/components/admin/pedidos). As pastas da raiz vão com "/" na frente.
+.next
+node_modules
+/coverage
+/pedidos
+*.log

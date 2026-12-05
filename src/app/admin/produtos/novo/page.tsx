@@ -3,6 +3,10 @@ import { FormProduto } from "@/components/admin/produtos/FormProduto";
 import { carregarModelosImportaveis } from "@/lib/admin/modelos-servidor";
 import { canaisConectados, estadoIA } from "@/lib/admin/conectados";
 
+// As artes de IA (Gemini/Magnific) rodam em server actions desta página e podem levar minutos.
+export const maxDuration = 300;
+
+
 export const metadata: Metadata = { title: "Novo produto" };
 
 export default async function NovoProdutoPage({ searchParams }: { searchParams: Promise<{ [k: string]: string | string[] | undefined }> }) {

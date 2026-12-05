@@ -7,6 +7,9 @@ import { canaisConectados, estadoIA } from "@/lib/admin/conectados";
 import { dbSessao } from "@/lib/db/servidor";
 import type { ProdutoLoja } from "@/lib/loja/tipos";
 
+// As artes de IA (Gemini/Magnific) rodam em server actions desta página e podem levar minutos.
+export const maxDuration = 300;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Shared by generateMetadata and the page (one query per request).

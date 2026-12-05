@@ -1,6 +1,13 @@
-/* The 7 listing arts made from one product photo, and the layout maths the canvas templates use
-   (fit, dimension lines, text wrapping, price). Pure: the drawing itself is in
-   src/components/admin/create/desenhar-artes.ts. */
+/* O catálogo das artes feitas a partir de uma foto do produto e a conta de layout que os templates
+   do canvas usam (encaixe, cotas, quebra de texto, preço, grade de painéis). Puro: o desenho em si
+   fica em src/components/admin/create/desenhar-artes.ts.
+
+   São dois grupos:
+   • "esteira": as 7 imagens do anúncio no marketplace (capa limpa, uso, casos de uso, medidas,
+     detalhes, cores, o que você recebe). Vendem a peça, não a nossa marca: a capa não leva logo
+     nem texto e as outras levam só a marca pequena no canto.
+   • "extra": preço/oferta, post e story — para a nossa loja e as redes, NÃO para o marketplace
+     (Amazon e Walmart proíbem preço e selo promocional na imagem). */
 
 import { mmParaPol } from "./campos";
 
@@ -14,19 +21,34 @@ export const FORMATOS: Record<Formato["id"], Formato> = {
   story: { id: "story", w: 1080, h: 1920, rotulo: "Story/Reel 1080×1920" },
 };
 
-export type TipoArte = "capa" | "medidas" | "cores" | "presente" | "oferta" | "instagram" | "story";
+export type TipoArte = "capa" | "uso" | "casos" | "medidas" | "detalhes" | "cores" | "presente" | "oferta" | "instagram" | "story";
 
-export const ARTES: { tipo: TipoArte; titulo: string; formato: Formato["id"]; descricao: string }[] = [
-  { tipo: "capa", titulo: "Capa", formato: "listing", descricao: "Produto em destaque no fundo preto e amarelo da marca." },
-  { tipo: "medidas", titulo: "Medidas", formato: "listing", descricao: "Linhas de cota com mm e polegadas." },
-  { tipo: "cores", titulo: "Feito sob encomenda", formato: "listing", descricao: "Cores disponíveis e prazo de produção." },
-  { tipo: "presente", titulo: "Ideia de presente", formato: "listing", descricao: "Frase de presente sobre o amarelo da marca." },
-  { tipo: "oferta", titulo: "Preço / oferta", formato: "listing", descricao: "Preço, preço riscado e selo de desconto." },
-  { tipo: "instagram", titulo: "Post Instagram", formato: "ig", descricao: "Post quadrado 1080×1080 com chamada." },
-  { tipo: "story", titulo: "Story / capa de Reel", formato: "story", descricao: "Vertical 1080×1920." },
+export type GrupoArte = "esteira" | "extra";
+
+export const ARTES: { tipo: TipoArte; titulo: string; formato: Formato["id"]; grupo: GrupoArte; descricao: string }[] = [
+  { tipo: "capa", titulo: "Principal (fundo limpo)", formato: "listing", grupo: "esteira", descricao: "Só a peça, fundo transparente/branco, sem texto e sem logo — como o marketplace exige." },
+  { tipo: "uso", titulo: "Em uso", formato: "listing", grupo: "esteira", descricao: "A peça fazendo o que ela faz, com a frase de uso e o tamanho real." },
+  { tipo: "casos", titulo: "Casos de uso", formato: "listing", grupo: "esteira", descricao: "Grade com as formas de usar a peça (onde encaixa, o que segura)." },
+  { tipo: "medidas", titulo: "Medidas e escala", formato: "listing", grupo: "esteira", descricao: "Linhas de cota em cm e polegadas, com o resumo L × P × A." },
+  { tipo: "detalhes", titulo: "Detalhes e benefícios", formato: "listing", grupo: "esteira", descricao: "Chamadas numeradas com os destaques da peça." },
+  { tipo: "cores", titulo: "Cores e material", formato: "listing", grupo: "esteira", descricao: "Cores de filamento, material e prazo de produção." },
+  { tipo: "presente", titulo: "O que você recebe", formato: "listing", grupo: "esteira", descricao: "Lista do que vem na caixa, selos e a frase de presente." },
+  { tipo: "oferta", titulo: "Preço / oferta", formato: "listing", grupo: "extra", descricao: "Preço, preço riscado e selo de desconto (só loja e redes)." },
+  { tipo: "instagram", titulo: "Post Instagram", formato: "ig", grupo: "extra", descricao: "Post quadrado 1080×1080 com chamada." },
+  { tipo: "story", titulo: "Story / capa de Reel", formato: "story", grupo: "extra", descricao: "Vertical 1080×1920." },
 ];
 
+/** As 7 do anúncio, na ordem do carrossel. */
+export const ARTES_ESTEIRA = ARTES.filter((a) => a.grupo === "esteira");
+
 export const TITULO_ARTE: Record<string, string> = Object.fromEntries(ARTES.map((a) => [a.tipo, a.titulo]));
+
+/**
+ * Formato do arquivo de cada arte: a capa sai em PNG (guarda o fundo transparente do recorte e não
+ * deixa artefato de JPEG na borda da peça); as outras em JPEG, que é bem menor.
+ */
+export const arquivoDaArte = (tipo: TipoArte) =>
+  tipo === "capa" ? { mime: "image/png", ext: "png", qualidade: 1 } : { mime: "image/jpeg", ext: "jpg", qualidade: 0.9 };
 
 export type Retangulo = { x: number; y: number; w: number; h: number };
 
@@ -42,10 +64,33 @@ export function encaixar(w: number, h: number, caixa: Retangulo, modo: "contain"
 /** Box inset by a margin on every side. */
 export const recuar = (r: Retangulo, m: number): Retangulo => ({ x: r.x + m, y: r.y + m, w: Math.max(0, r.w - 2 * m), h: Math.max(0, r.h - 2 * m) });
 
-/** "120 mm · 4.7 in" */
+/**
+ * Grade de `n` painéis iguais dentro de uma caixa, com `folga` entre eles (a arte de casos de uso):
+ * 1 painel ocupa tudo, 2 ficam lado a lado, 3 ou 4 viram 2×2, 5 a 9 viram 3 colunas.
+ */
+export function grade(caixa: Retangulo, n: number, folga: number): Retangulo[] {
+  const total = Math.max(1, Math.floor(n));
+  const colunas = total === 1 ? 1 : total === 2 ? 2 : total <= 4 ? 2 : 3;
+  const linhas = Math.ceil(total / colunas);
+  const w = (caixa.w - folga * (colunas - 1)) / colunas;
+  const h = (caixa.h - folga * (linhas - 1)) / linhas;
+  return Array.from({ length: total }, (_, i) => ({
+    x: caixa.x + (i % colunas) * (w + folga),
+    y: caixa.y + Math.floor(i / colunas) * (h + folga),
+    w,
+    h,
+  }));
+}
+
+/**
+ * Cota como o comprador lê: a partir de 10 cm em centímetros ("12 cm · 4.7 in"), abaixo disso em
+ * milímetros ("45 mm · 1.8 in"). As polegadas vêm junto porque o comprador é americano.
+ */
 export function textoCota(mm: number | null | undefined) {
   if (mm == null || !Number.isFinite(mm) || mm <= 0) return "";
-  return `${Math.round(mm * 10) / 10} mm · ${mmParaPol(mm)} in`;
+  const pol = `${mmParaPol(mm)} in`;
+  if (mm >= 100) return `${Math.round(mm / 10 * 10) / 10} cm · ${pol}`;
+  return `${Math.round(mm * 10) / 10} mm · ${pol}`;
 }
 
 export type Cota = { x1: number; y1: number; x2: number; y2: number; texto: string; tx: number; ty: number; vertical: boolean };
@@ -117,7 +162,12 @@ export function corCss(c: string) {
   const nomes: Record<string, string> = {
     black: "#111111", white: "#F5F5F5", red: "#D7263D", blue: "#1E5AA8", green: "#2E8B57", yellow: AMARELO, orange: "#F28C28", purple: "#7B3FA0", pink: "#F48FB1",
     grey: "#8A8A8A", gray: "#8A8A8A", silver: "#C0C0C0", gold: "#D4AF37", brown: "#7B4B2A", beige: "#E8D8B0", teal: "#14857A", navy: "#1F2A44",
+    // Nomes comuns de filamento (Silk Gold, Deep Violet, Matte Charcoal…).
+    violet: "#7B3FA0", lilac: "#C8A2D8", lavender: "#B79CE0", magenta: "#C2185B", cyan: "#00A5B5", turquoise: "#1AAFA0", mint: "#8FD4B0",
+    bronze: "#8C6A3F", copper: "#B46E3C", cream: "#F2E6CE", ivory: "#F4EFE2", charcoal: "#36393D", olive: "#6B7A3A",
+    maroon: "#7B2233", coral: "#F07A5A", peach: "#F6C3A0", tan: "#D2A679", transparent: "#DCE6EA", clear: "#DCE6EA", natural: "#E6DFD2",
     preto: "#111111", branco: "#F5F5F5", vermelho: "#D7263D", azul: "#1E5AA8", verde: "#2E8B57", amarelo: AMARELO, laranja: "#F28C28", roxo: "#7B3FA0", rosa: "#F48FB1", cinza: "#8A8A8A", prata: "#C0C0C0", dourado: "#D4AF37", marrom: "#7B4B2A",
+    violeta: "#7B3FA0", lilas: "#C8A2D8", "lilás": "#C8A2D8", turquesa: "#1AAFA0", ciano: "#00A5B5", cobre: "#B46E3C", creme: "#F2E6CE", marfim: "#F4EFE2", menta: "#8FD4B0", bege: "#E8D8B0", vinho: "#7B2233", oliva: "#6B7A3A", transparente: "#DCE6EA",
   };
   const chave = s.toLowerCase().split(/\s+/).reverse().find((p) => p in nomes);
   return chave ? nomes[chave] : "#9A958B";
@@ -147,5 +197,13 @@ export function mover<T>(lista: T[], i: number, delta: number): T[] {
 /** Arts chosen for the listing, in order (all when none is unticked). */
 export const artesEscolhidas = (artes: ArteProjeto[]) => artes.filter((a) => a.usar !== false && a.url);
 
-/** Listing images: square arts first-class; the story (vertical) is left out of store/Etsy images. */
-export const imagensParaLoja = (artes: ArteProjeto[]) => artesEscolhidas(artes).filter((a) => a.formato !== "story").map((a) => a.url);
+const SO_NOSSAS = new Set<string>(ARTES.filter((a) => a.grupo === "extra").map((a) => a.tipo));
+
+/**
+ * As imagens que vão para o anúncio: só as 7 da esteira. A vertical (story), o post e a arte de
+ * preço ficam de fora — preço escrito na imagem é proibido na Amazon e no Walmart.
+ */
+export const imagensParaLoja = (artes: ArteProjeto[]) =>
+  artesEscolhidas(artes)
+    .filter((a) => a.formato !== "story" && !SO_NOSSAS.has(a.tipo))
+    .map((a) => a.url);
