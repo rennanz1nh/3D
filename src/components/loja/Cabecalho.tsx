@@ -3,13 +3,20 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, ChevronRight, Menu, PenTool, Search, ShoppingBag, Tag, X, Zap } from "lucide-react";
+import { ChevronDown, ChevronRight, LayoutDashboard, Menu, PenTool, Search, ShoppingBag, Tag, X, Zap } from "lucide-react";
 import { abrirCarrinho, useCarrinho, useNoNavegador } from "@/lib/loja/carrinho-local";
 import { contarItens } from "@/lib/loja/carrinho";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 
 export type LinkMenu = { nome: string; href: string };
+
+/**
+ * Whether this browser has a panel session (the Supabase auth cookie). It only decides if the
+ * Admin shortcut shows up in the header: /admin itself checks the session and the admins table on
+ * the server, so a faked cookie gets nothing.
+ */
+const temSessaoDoPainel = () => /sb-[^=]*-auth-token/.test(document.cookie);
 
 type ItemNav = { nome: string; href: string; filhos?: LinkMenu[]; destaque?: "sale" | "custom" };
 
@@ -38,6 +45,7 @@ export function Cabecalho({ categorias, colecoes }: { categorias: LinkMenu[]; co
   const linhas = useCarrinho();
   const hidratado = useNoNavegador();
   const qtd = hidratado ? contarItens(linhas) : 0;
+  const souAdmin = hidratado && temSessaoDoPainel();
   const caminho = usePathname();
   const [menu, setMenu] = useState(false);
   const [busca, setBusca] = useState(false);
@@ -143,6 +151,16 @@ export function Cabecalho({ categorias, colecoes }: { categorias: LinkMenu[]; co
             <ShoppingBag size={18} strokeWidth={2.5} />
             <span className="text-sm font-extrabold tabular-nums">{qtd}</span>
           </button>
+          {souAdmin && (
+            <Link
+              href="/admin"
+              title="Painel do estúdio"
+              className="flex h-10 items-center gap-2 rounded-full border-2 border-loja-line pr-3.5 pl-3 text-loja-ink transition-colors hover:border-loja-yellow hover:text-loja-yellow"
+            >
+              <LayoutDashboard size={18} strokeWidth={2.5} />
+              <span className="hidden text-[13px] font-extrabold tracking-wide uppercase sm:inline">Admin</span>
+            </Link>
+          )}
         </div>
       </div>
 
