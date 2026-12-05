@@ -49,6 +49,14 @@ export type ProdutoLoja = {
   seo_description: string | null;
   /** Listing ids per channel, e.g. { etsy: "123", ebay: "456" }. */
   channel_ids: Record<string, string>;
+  /** Marketplace title, when it differs from the store name (tab "Especificações"). */
+  commercial_name: string | null;
+  /** Tab "Especificações": { nomes, valores } — see src/lib/loja/specs.ts. */
+  marketplace_specs: Record<string, unknown>;
+  /** Tab "HTML": rich description (inline tables, eBay-safe). */
+  html_description: string | null;
+  /** Look of the generated HTML: { title, subtitle, palette, includeCover, photos }. */
+  html_settings: Record<string, unknown>;
   created_at: string;
   updated_at: string;
 };

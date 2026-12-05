@@ -3,11 +3,14 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { generateText, Output } from "ai";
 import type { z } from "zod";
+import { gerarObjetoGemini, geminiConfigurado, modeloTextoGemini } from "./ia-gemini";
 
 /* AI calls.
    1. Claude, straight from the Anthropic API, when the Vercel project has ANTHROPIC_API_KEY
       (a key from console.anthropic.com; billed there). CLAUDE_MODELO picks the model.
-   2. Otherwise, or if Claude fails, the Vercel AI Gateway (auth by OIDC on Vercel). Its free
+   2. Gemini, straight from Google's API, when GEMINI_API_KEY is set (the free key from
+      aistudio.google.com/apikey — the same one that draws the AI scenes). It reads photos too.
+   3. Otherwise, or if both fail, the Vercel AI Gateway (auth by OIDC on Vercel). Its free
       tier blocks some models ("Free tier users do not have access to this model"), so each
       call tries a list of models and moves on when one is blocked or returns a broken answer. */
 
@@ -15,6 +18,10 @@ import type { z } from "zod";
  *  (e.g. claude-sonnet-5-5 or claude-haiku-5-5 to spend less). */
 export const MODELO_CLAUDE = process.env.CLAUDE_MODELO?.trim() || "claude-opus-5-5";
 export const claudeConfigurado = () => !!process.env.ANTHROPIC_API_KEY?.trim();
+
+/** Any AI available (Claude key, Gemini key or the Gateway on Vercel). */
+export const iaConfigurada = () => claudeConfigurado() || geminiConfigurado();
+export { geminiConfigurado, modeloTextoGemini };
 
 /** Short answers (editor bar). */
 export const MODELOS_IA = ["anthropic/claude-haiku-5.5", "anthropic/claude-haiku-4.5", "google/gemini-2.5-flash-lite", "google/gemini-2.5-flash"];
@@ -82,6 +89,12 @@ export async function gerarObjeto<S extends z.ZodType>(
       console.error(`${rotulo} (Claude ${MODELO_CLAUDE}) falhou, tentando o AI Gateway:`, ultimo.name, ultimo.message?.slice(0, 300));
     }
   }
+  if (geminiConfigurado()) {
+    const r = await gerarObjetoGemini(schema, { system, prompt, imagem, maxOutputTokens });
+    if (r.ok) return r;
+    ultimo = new Error(r.erro);
+    console.error(`${rotulo} (Gemini ${modeloTextoGemini()}) falhou, tentando o AI Gateway:`, r.erro.slice(0, 300));
+  }
   for (const modelo of modelos) {
     try {
       const conteudo = imagem ? { messages: [{ role: "user" as const, content: [{ type: "text" as const, text: prompt }, parteImagem(imagem)] }] } : { prompt };
@@ -95,7 +108,9 @@ export async function gerarObjeto<S extends z.ZodType>(
     }
   }
   const msg = ultimo?.message ?? "";
-  if (/free tier|credits/i.test(msg)) return { ok: false, erro: "O plano grátis do AI Gateway da Vercel não liberou nenhum modelo de IA. Adicione créditos no painel da Vercel (AI Gateway) para usar a IA." };
+  const semChave = !claudeConfigurado() && !geminiConfigurado();
+  if (semChave) return { ok: false, erro: "Nenhuma IA configurada: adicione GEMINI_API_KEY (grátis, em aistudio.google.com/apikey) nas variáveis da Vercel." };
+  if (/free tier|credits/i.test(msg)) return { ok: false, erro: "O plano grátis do AI Gateway da Vercel não liberou nenhum modelo de IA. Adicione GEMINI_API_KEY (grátis) ou créditos no AI Gateway." };
   if (/auth|oidc|api key|401|403/i.test(msg)) return { ok: false, erro: "A IA não está liberada neste ambiente (AI Gateway da Vercel). No site publicado ela funciona." };
   return { ok: false, erro: `A IA não respondeu agora (${ultimo?.name}: ${msg.slice(0, 140)}). Tente de novo.` };
 }

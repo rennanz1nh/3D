@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { FormProduto } from "@/components/admin/produtos/FormProduto";
 import { carregarModelosImportaveis } from "@/lib/admin/modelos-servidor";
+import { canaisConectados, estadoIA } from "@/lib/admin/conectados";
 import { dbSessao } from "@/lib/db/servidor";
 import type { ProdutoLoja } from "@/lib/loja/tipos";
 
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function EditarProdutoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [produto, modelos] = await Promise.all([buscar(id), carregarModelosImportaveis()]);
+  const [produto, modelos, conectados] = await Promise.all([buscar(id), carregarModelosImportaveis(), canaisConectados()]);
   if (!produto) notFound();
-  return <FormProduto key={produto.id} inicial={produto} modelos={modelos} />;
+  return <FormProduto key={produto.id} inicial={produto} modelos={modelos} conectados={conectados} ia={estadoIA()} />;
 }

@@ -295,6 +295,8 @@ export function EsteiraCreate({ projetoId, ia, preco }: { projetoId: string | nu
         }
         garantirId={garantirId}
         ia={ia}
+        destaques={estado.copy.bullets}
+        tamanho={estado.dados.tamanho}
         nomeArquivo={(estado.dados.nome || "arte").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40) || "arte"}
       />
       <PassoCopy key={`c-${chave}`} copy={estado.copy} aoMudar={(c: CopyProjeto) => mudar((e) => ({ ...e, copy: c }))} dados={estado.dados} foto={img} />

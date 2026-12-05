@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Download, ImagePlus, Loader2, RefreshCw, Sparkles, Trash2, Wand2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, ImagePlus, Images, Loader2, RefreshCw, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { gerarCenaIA } from "@/app/admin/create/acoes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ARTES, FORMATOS, mover, TITULO_ARTE, type ArteProjeto, type TipoArte } from "@/lib/create/artes";
 import { CENAS, type TipoCena } from "@/lib/create/produto";
+import { briefVazio, TOTAL_SLOTS, type BriefEsteira } from "@/lib/create/esteira";
+import { PainelArtes } from "../artes/PainelArtes";
 import { cn } from "@/lib/utils";
 import { Aviso, Campo, Passo, Selecao } from "./bits";
 import { desenharArte, formatoDaArte, type FotoArte, type TextosArte } from "./desenhar-artes";
@@ -28,6 +30,8 @@ export function PassoArtes({
   garantirId,
   ia,
   nomeArquivo,
+  destaques = [],
+  tamanho = "",
 }: {
   artes: ArteProjeto[];
   aoMudar: (a: ArteProjeto[] | ((atual: ArteProjeto[]) => ArteProjeto[])) => void;
@@ -41,6 +45,9 @@ export function PassoArtes({
   garantirId: () => Promise<string>;
   ia: { imagem: boolean; modeloImagem: string };
   nomeArquivo: string;
+  /** Bullets of step 4, used by the AI prompts of the 7-art panel. */
+  destaques?: string[];
+  tamanho?: string;
 }) {
   const [gerando, setGerando] = useState<{ feitas: number; total: number } | null>(null);
   const [refazendo, setRefazendo] = useState<string | null>(null);
@@ -49,6 +56,25 @@ export function PassoArtes({
   const [cenaExtra, setCenaExtra] = useState("");
   const [gerandoCena, setGerandoCena] = useState(false);
   const [enviandoExtra, setEnviandoExtra] = useState(false);
+  const [painel, setPainel] = useState(false);
+
+  // The same brief the product page sends to the shared 7-art panel.
+  const brief: BriefEsteira = {
+    ...briefVazio(),
+    nome: textos.nome,
+    material: textos.material || "PLA",
+    cores: textos.cores,
+    tamanho,
+    larguraMm: textos.larguraMm,
+    alturaMm: textos.alturaMm,
+    destaques,
+    slogan,
+    presente,
+    preco: textos.preco,
+    precoPromo: textos.precoPromo,
+    diasProducao: textos.diasProducao,
+    handle,
+  };
 
   const renderizar = async (tipo: TipoArte, id: string) => {
     const c = await desenharArte(tipo, foto!, textos);
@@ -134,10 +160,15 @@ export function PassoArtes({
       titulo="Artes"
       descricao="7 artes prontas (Etsy/eBay 2000×2000, Instagram 1080×1080, story 1080×1920) desenhadas aqui no navegador. Marque as que vão para o anúncio e ordene."
       acoes={
-        <Button type="button" onClick={gerarTodas} disabled={!foto || !!gerando}>
-          {gerando ? <Loader2 className="animate-spin" /> : <Wand2 />}
-          {gerando ? `Gerando ${gerando.feitas}/${gerando.total}` : artes.length ? "Gerar de novo" : "Gerar as 7 artes"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" onClick={() => setPainel(true)} disabled={!fotoUrl}>
+            <Images /> Painel das {TOTAL_SLOTS} artes
+          </Button>
+          <Button type="button" onClick={gerarTodas} disabled={!foto || !!gerando}>
+            {gerando ? <Loader2 className="animate-spin" /> : <Wand2 />}
+            {gerando ? `Gerando ${gerando.feitas}/${gerando.total}` : artes.length ? "Gerar de novo" : "Gerar as 7 artes"}
+          </Button>
+        </div>
       }
     >
       {!foto && <Aviso tom="atencao" className="mb-3">Envie a foto do produto no passo 2 para gerar as artes.</Aviso>}
@@ -231,6 +262,18 @@ export function PassoArtes({
         </label>
       </div>
       {erro && <Aviso tom="erro" className="mt-3">{erro}</Aviso>}
+
+      <PainelArtes
+        aberto={painel}
+        aoFechar={() => setPainel(false)}
+        brief={brief}
+        profundidadeMm={textos.profundidadeMm}
+        fotoUrl={fotoUrl}
+        artes={artes}
+        aoMudar={aoMudar}
+        garantirProjeto={garantirId}
+        iaImagem={ia.imagem}
+      />
     </Passo>
   );
 }

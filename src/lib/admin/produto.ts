@@ -3,6 +3,7 @@
 import { custoDoProduto, precoSugerido } from "@/lib/calculo";
 import type { Canal, Config, Filamento, Produto } from "@/lib/schema";
 import type { ProdutoLoja, StatusProduto } from "@/lib/loja/tipos";
+import type { ProdutoSpecs } from "@/lib/loja/specs";
 import { avisosTags, lerHashtags, lerLista, lerNumero, numParaTexto, slugify } from "./texto";
 
 export const TAMANHOS = ["Small", "Medium", "Large"] as const;
@@ -71,6 +72,14 @@ export type RascunhoProduto = {
   seo_title: string;
   seo_description: string;
   channel_ids: Record<string, string>;
+  /** Marketplace title, when it differs from the store name (tab "Especificações"). */
+  commercial_name: string;
+  /** Tab "Especificações": values of src/lib/loja/specs.ts. */
+  marketplace_specs: Record<string, unknown>;
+  /** Tab "HTML": the generated rich description. */
+  html_description: string;
+  /** Look of the generated HTML (title, subtitle, palette, includeCover, photos). */
+  html_settings: Record<string, unknown>;
 };
 
 export function rascunhoVazio(): RascunhoProduto {
@@ -117,6 +126,10 @@ export function rascunhoVazio(): RascunhoProduto {
     seo_title: "",
     seo_description: "",
     channel_ids: {},
+    commercial_name: "",
+    marketplace_specs: {},
+    html_description: "",
+    html_settings: {},
   };
 }
 
@@ -165,6 +178,10 @@ export function paraRascunho(p: ProdutoLoja): RascunhoProduto {
     seo_title: t(p.seo_title),
     seo_description: t(p.seo_description),
     channel_ids: p.channel_ids ?? {},
+    commercial_name: t(p.commercial_name),
+    marketplace_specs: p.marketplace_specs ?? {},
+    html_description: t(p.html_description),
+    html_settings: p.html_settings ?? {},
   };
 }
 
@@ -223,6 +240,10 @@ export function doRascunho(r: RascunhoProduto): LinhaProduto {
     seo_title: txt(r.seo_title),
     seo_description: txt(r.seo_description),
     channel_ids: Object.fromEntries(Object.entries(r.channel_ids).filter(([, v]) => v && v.trim())),
+    commercial_name: txt(r.commercial_name),
+    marketplace_specs: r.marketplace_specs ?? {},
+    html_description: txt(r.html_description),
+    html_settings: r.html_settings ?? {},
   };
 }
 
@@ -372,5 +393,17 @@ export function rascunhoDoModelo(m: ModeloImportavel, base: RascunhoProduto = ra
     source_site: base.source_site || (m.fonte ? (siteDaUrl(m.fonte) ?? "") : "Própria (Prophecy)"),
     source_license: ou(m.licenca, base.source_license),
     studio_slug: m.slug,
+  };
+}
+
+/** The slice of the draft that the "Especificações" and "HTML" tabs read and write. */
+export function produtoSpecsDoRascunho(r: RascunhoProduto): ProdutoSpecs {
+  return {
+    name: r.name, sku: r.sku, category: r.category, description: r.description, highlights: r.highlights,
+    tags: r.tags, hashtags: r.hashtags, colors: r.colors, material: r.material, finish: r.finish,
+    size_label: r.size_label, width_mm: r.width_mm, depth_mm: r.depth_mm, height_mm: r.height_mm, weight_g: r.weight_g,
+    production_days: r.production_days, made_to_order: r.made_to_order, price: r.price, sale_price: r.sale_price,
+    seo_title: r.seo_title, seo_description: r.seo_description, source_license: r.source_license, source_url: r.source_url,
+    source_author: r.source_author, commercial_name: r.commercial_name,
   };
 }
