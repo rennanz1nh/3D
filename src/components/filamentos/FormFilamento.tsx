@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { salvarFilamento } from "@/app/admin/filamentos/acoes";
 import { Carretel } from "./Carretel";
+import { guardarSenha, lerSenha } from "./senha";
 
 type Material = (typeof MATERIAIS)[number];
 
@@ -123,8 +124,6 @@ export function PainelFilamento({ idsExistentes }: { idsExistentes: string[] }) 
   return <FormFilamento key={alvo === "novo" ? "novo" : alvo.id} inicial={alvo === "novo" ? null : alvo} idsExistentes={idsExistentes} onFechar={fechar} />;
 }
 
-const CHAVE_SENHA = "prophecy-senha-estudio";
-
 const texto = (v: number | undefined | null) => (v == null ? "" : String(v));
 
 function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filamento | null; idsExistentes: string[]; onFechar: () => void }) {
@@ -133,13 +132,7 @@ function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filament
   const [salvando, iniciar] = useTransition();
   const [erro, setErro] = useState<string | null>(null);
   const [salvo, setSalvo] = useState(false);
-  const [senha, setSenha] = useState(() => {
-    try {
-      return window.localStorage.getItem(CHAVE_SENHA) ?? "";
-    } catch {
-      return "";
-    }
-  });
+  const [senha, setSenha] = useState(lerSenha);
   const [f, setF] = useState(
     inicial
       ? {
@@ -206,11 +199,7 @@ function FormFilamento({ inicial, idsExistentes, onFechar }: { inicial: Filament
         setErro(r.erro);
         return;
       }
-      try {
-        window.localStorage.setItem(CHAVE_SENHA, senha.trim());
-      } catch {
-        // Storage blocked: the password just won't be remembered.
-      }
+      guardarSenha(senha);
       setSalvo(true);
       router.refresh();
       setTimeout(onFechar, 900);

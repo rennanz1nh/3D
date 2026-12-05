@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Abas } from "@/components/shell/Abas";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Calculadora, type ProdutoResumo } from "@/components/calculadora/Calculadora";
+import { ABAS_CALCULADORA } from "./abas";
 import { carregarFilamentos, getCanais, getConfig, carregarProdutos } from "@/lib/catalogo";
 import { custoInputDoProduto } from "@/lib/calculo";
 
@@ -21,6 +23,7 @@ export default async function CalculadoraPage() {
 
   return (
     <div>
+      <Abas abas={ABAS_CALCULADORA} />
       <PageHeader
         eyebrow="Preços"
         title="Calculadora de preço"

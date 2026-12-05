@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Abas } from "@/components/shell/Abas";
 import { PageHeader } from "@/components/shell/PageHeader";
 import { Kv, valorAjuste } from "@/components/catalogo/bits";
+import { ABAS_CALCULADORA } from "../calculadora/abas";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { carregarProdutos, getPerfis } from "@/lib/catalogo";
@@ -14,6 +16,7 @@ export default async function Perfis() {
 
   return (
     <div>
+      <Abas abas={ABAS_CALCULADORA} />
       <PageHeader
         eyebrow="Impressão"
         title="Perfis de impressão"

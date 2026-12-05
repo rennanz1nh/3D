@@ -40,3 +40,5 @@ export function usePref(key: string): string | null {
 
 export const THEME_KEY = "prophecy-theme";
 export const RAIL_KEY = "prophecy-rail";
+/** Side-menu groups the user left collapsed, ids separated by spaces. */
+export const NAV_KEY = "prophecy-nav-fechado";
